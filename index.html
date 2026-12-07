@@ -394,10 +394,6 @@
     function renderDevices(useStatements, devices) {
       var list = document.getElementById("devices");
       var status = document.getElementById("devices-status");
-      if (useStatements.failed || devices.failed) {
-        status.textContent = "We couldn't load devices. Your patient details are still available.";
-        return;
-      }
       var activeDevices = devices.items.filter(function (item) { return !item.status || item.status === "active"; });
       var activeUses = useStatements.items.filter(function (item) { return item.status === "active"; });
       var byId = {};
@@ -417,7 +413,15 @@
           entries.push({ name: name, detail: "Active device" });
         }
       });
-      status.textContent = entries.length ? "Current devices on record" : "No active mobility aids or devices are recorded.";
+      if (entries.length && (useStatements.failed || devices.failed)) {
+        status.textContent = "Some device records could not be loaded. Other devices on record are shown below.";
+      } else if (entries.length) {
+        status.textContent = "Current devices on record";
+      } else if (useStatements.failed || devices.failed) {
+        status.textContent = "We couldn't load devices. Your patient details are still available.";
+      } else {
+        status.textContent = "No active mobility aids or devices are recorded.";
+      }
       renderCards(list, entries);
     }
 
