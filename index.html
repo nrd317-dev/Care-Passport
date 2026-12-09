@@ -100,6 +100,33 @@
     }
     #signed-out-heading, #signed-out-subheading { text-align: center; }
     #signed-out-subheading { max-width: 34ch; margin-inline: auto; font-weight: 400; }
+    .auth-actions { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; margin-top: 1.25rem; }
+    .btn-signin { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 26rem; min-height: 3.1rem; padding: 0.8rem 1.25rem; border-radius: 0.75rem; background: #179c9b; color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(23, 156, 155, 0.22);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-signin:hover {
+  background: #128281;
+}
+
+.btn-signin:active {
+  transform: translateY(1px);
+}
+
+.btn-signin:focus-visible {
+  outline: 3px solid #79d4d2;
+  outline-offset: 2px;
+}
+
+.secondary-link {
+  color: #156b78;
+  font-size: 0.92rem;
+  text-decoration: underline;
+}
   </style>
 </head>
 <body>
@@ -143,8 +170,8 @@
       <h4 id="signed-out-subheading">Sign in to access your conditions, results, devices, and records.</h4>
       <p>This page displays information from the patient record you choose in the SMART sandbox.</p>
       <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
+        <li><a href="./launch.html" class="btn-signin">Sign in</a></li>
+        <li><a href="./health.html" class="secondary-link">Health check</a></li>
       </ul>
     </section>
 
