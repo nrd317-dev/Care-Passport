@@ -1,665 +1,339 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>WellPocket | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #172b3a;
-      background: #f3f6f8;
-      font-synthesis: none;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; line-height: 1.55; font-size: 1rem; }
-    main { width: min(100% - 2rem, 70rem); margin: 0 auto; padding: 2rem 0 3rem; }
-    .brand-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid #d8e1e6;
-}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WellPocket</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
 
-.brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-}
+      * {
+        box-sizing: border-box;
+      }
 
-.brand-icon {
-  flex: 0 0 auto;
-}
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #f4f7f9;
+        color: #172b3a;
+        line-height: 1.5;
+      }
 
-.brand-wordmark {
-  font-size: clamp(1.75rem, 4.5vw, 2.25rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
+      main {
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem 3rem;
+      }
 
-.brand-well {
-  color: #172b3a;
-}
+      .panel {
+        background: #ffffff;
+        border: 1px solid #d8e1e6;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(23, 43, 58, 0.05);
+      }
 
-.brand-pocket {
-  color: #15807d;
-}
+      .brand-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid #d8e1e6;
+      }
 
-.brand-tagline {
-  margin: 0.45rem 0 0.65rem;
-  color: #334e5e;
-  font-size: 0.98rem;
-}
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+      }
 
-.brand-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid #bdcbd4;
-  border-radius: 999px;
-  background: #f7fafb;
-  color: #15807d;
-  font-size: 0.85rem;
-  font-weight: 600; 
-  white-space: pre;
-}
-    .brand-badge-icon { flex: 0 0 auto; }
-    .brand-badge-lead { display: inline-flex; align-items: center; gap: 0.25rem; }
-    h1 { margin: 0 0 1.25rem; font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.2; text-align: center; }
-    h2 { margin: 0 0 1rem; font-size: 1.35rem; line-height: 1.3; }
-    h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
-    p { margin: 0.4rem 0 0.75rem; }
-    a { color: #075985; text-underline-offset: 0.18em; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #075985; outline-offset: 3px; }
-    .panel { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid #bdcbd4; border-radius: 0.75rem; background: #fff; }
-    .patient-name { margin: -0.2rem 0 1rem; font-size: 1.5rem; font-weight: 700; }
-    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.9rem 1.25rem; margin: 0; }
-    .detail-grid div { min-width: 0; }
-    dt { font-weight: 700; }
-    dd { margin: 0.15rem 0 0; overflow-wrap: anywhere; }
-    .results { display: grid; gap: 0.7rem; margin: 0; }
-    .result-row { display: grid; grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.6fr); gap: 0.25rem 1rem; padding: 0.85rem 0; border-bottom: 1px solid #d8e1e6; }
-    .result-row:last-child { border-bottom: 0; }
-    .result-value { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
-    .result-date, .muted { color: #435866; font-size: 0.95rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-    .cards li { padding: 0.9rem 1rem; border: 1px solid #d1dde3; border-radius: 0.55rem; background: #fff; }
-    .item-title { display: block; font-size: 1.1rem; font-weight: 700; }
-    .item-detail { display: block; margin-top: 0.3rem; }
-    .status { margin: 0.5rem 0; color: #334e5e; }
-    .error { margin: 0.75rem 0; padding: 0.8rem 1rem; border-left: 0.3rem solid #8a2c20; background: #fff; color: #5d1d16; }
-    .empty { margin: 0.7rem 0 0; padding: 0.8rem 1rem; border: 1px solid #bdcbd4; border-radius: 0.5rem; background: #f7fafb; }
-    .signed-out ul { padding-left: 1.25rem;}
-    @media (max-width: 34rem) {
-      main { width: min(100% - 1.25rem, 70rem); padding-top: 1.25rem; }
-      .result-row { grid-template-columns: 1fr; gap: 0.2rem; }
-    }
-    #signed-out-heading, #signed-out-subheading { text-align: center; }
-    #signed-out-subheading { max-width: 34ch; margin-inline: auto; font-weight: 400; }
-    .auth-actions { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; margin-top: 1.25rem; }
-    .btn-signin { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 26rem; min-height: 3.1rem; padding: 0.8rem 1.25rem; border-radius: 0.75rem; background: #179c9b; color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(23, 156, 155, 0.22);
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
+      .brand-icon {
+        flex: 0 0 auto;
+      }
 
-.btn-signin:hover { background: #128281; }
-.btn-signin:active { transform: translateY(1px); }
-.btn-signin:focus-visible { outline: 3px solid #79d4d2; outline-offset: 2px; }
-.btn-health { color: #156b78; font-size: 0.92rem; text-decoration: underline; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 26rem;
-  min-height: 3.1rem;
-  padding: 0.8rem 1.25rem;
-  border: 1px solid #b8dedb;
-  border-radius: 0.75rem;
-  background: #e8f6f5;
-  color: #15807d;
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
+      .brand-wordmark {
+        margin: 0;
+        font-size: clamp(1.75rem, 4.5vw, 2.25rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
 
-.btn-health:hover {
-  background: #d7efed;
-  border-color: #98cfc9;
-}
+      .brand-well {
+        color: #172b3a;
+      }
 
-.btn-health:active {
-  transform: translateY(1px);
-}
+      .brand-pocket {
+        color: #15807d;
+      }
 
-.btn-health:focus-visible {
-  outline: 3px solid #79d4d2;
-  outline-offset: 2px;
-}
-  </style>
-</head>
-<body>
-  <main>
-    <section id="signed-out" class="panel signed-out" aria-labelledby="signed-out-heading">
-      <div class="brand-header">
-    <div class="brand-lockup">
-      <svg class="brand-icon" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-        <defs>
-          <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#25b4b0" />
-            <stop offset="100%" stop-color="#1b78b8" />
-          </linearGradient>
-        </defs>
-        <!-- Medical cross above shield -->
-        <rect x="27" y="4" width="10" height="18" rx="2" fill="#179c9b" />
-        <rect x="23" y="8" width="18" height="10" rx="2" fill="#179c9b" />
-        <!-- Shield body -->
-        <path
-          d="M12 18h40v18c0 13.5-9.5 21.5-20 25-10.5-3.5-20-11.5-20-25V18z"
-          fill="url(#shieldGrad)"
-        />
-        <!-- Pulse / heartbeat line -->
-        <path
-          d="M15 36h9l4-8 6 15 4-7h14"
-          fill="none"
-          stroke="#ffffff"
-          stroke-width="3.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      <span class="brand-wordmark">
-        <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
-      </span>
-    </div>
-    <p class="brand-tagline">Your health records, right in your pocket</p>
-    <p class="brand-badge">
-  <span class="brand-badge-lead">
-    <svg class="brand-badge-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path
-        d="M7 11V8a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 12.5v8A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-8A1.5 1.5 0 0 1 5.5 11H7zm2 0h6V8a3 3 0 0 0-6 0v3z"
-        fill="currentColor"
-      />
-    </svg>
-    <span>Secure</span>
-  </span>
-  <span>Health Wallet</span>
-</p>
-  </div>
-      <h2 id="signed-out-heading">Welcome Back</h2>
-      <h4 id="signed-out-subheading">Sign in to access your conditions, results, devices, and records.</h4>
-       <div class="auth-actions">
-        <a href="./launch.html" class="btn-signin">Sign in</a>
-        <a href="./health.html" class="btn-health">Health check</a> </div>
-    </section>
+      .brand-tagline {
+        margin: 0.45rem 0 0.65rem;
+        color: #334e5e;
+        font-size: 0.98rem;
+      }
 
-    <p id="record-error" class="error" role="alert" hidden></p>
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        margin: 0;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid #bdcbd4;
+        border-radius: 999px;
+        background: #f7fafb;
+        color: #15807d;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: pre;
+      }
 
-    <section id="record" hidden aria-label="Patient record">
-      <section class="panel" aria-labelledby="patient-heading">
-        <h2 id="patient-heading">Patient details</h2>
-        <p id="patient-name" class="patient-name">Loading patient…</p>
-        <dl class="detail-grid">
-          <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
-          <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
-          <div><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
-          <div><dt>Emergency contact</dt><dd id="emergency-contact">Loading…</dd></div>
-          <div><dt>Preferred contact method</dt><dd id="preferred-contact">Loading…</dd></div>
-          <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
-        </dl>
+      .brand-badge-lead {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .brand-badge-icon {
+        flex: 0 0 auto;
+      }
+
+      #signed-out-heading,
+      #signed-out-subheading {
+        text-align: center;
+      }
+
+      #signed-out-heading {
+        margin: 0 0 0.35rem;
+      }
+
+      #signed-out-subheading {
+        max-width: 34ch;
+        margin: 0 auto 1rem;
+        font-weight: 400;
+        color: #334e5e;
+      }
+
+      .auth-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.85rem;
+        margin-top: 1.25rem;
+      }
+
+      .btn-signin,
+      .btn-health {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 26rem;
+        min-height: 3.1rem;
+        padding: 0.8rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .btn-signin {
+        background: #179c9b;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(23, 156, 155, 0.22);
+      }
+
+      .btn-signin:hover {
+        background: #128281;
+      }
+
+      .btn-health {
+        border: 1px solid #b8dedb;
+        background: #e8f6f5;
+        color: #15807d;
+      }
+
+      .btn-health:hover {
+        background: #d7efed;
+        border-color: #98cfc9;
+      }
+
+      .btn-signin:active,
+      .btn-health:active {
+        transform: translateY(1px);
+      }
+
+      .btn-signin:focus-visible,
+      .btn-health:focus-visible {
+        outline: 3px solid #79d4d2;
+        outline-offset: 2px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+
+      .meta {
+        color: #486173;
+        font-size: 0.9rem;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 8px;
+        border: 1px solid #c2cfd6;
+        background: #ffffff;
+        color: #172b3a;
+        padding: 0.5rem 0.9rem;
+      }
+
+      button:hover {
+        background: #eef3f6;
+      }
+
+      .grid {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .card {
+        border: 1px solid #e2e8ec;
+        border-radius: 10px;
+        padding: 1rem;
+        background: #fafcfd;
+      }
+
+      .card h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1rem;
+      }
+
+      ul.record-list {
+        margin: 0;
+        padding-left: 1.25rem;
+      }
+
+      ul.record-list li + li {
+        margin-top: 0.35rem;
+      }
+
+      .error {
+        border-color: #e29da3;
+        background: #fff5f6;
+        color: #8f1d27;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="signed-out" class="panel signed-out" aria-labelledby="signed-out-heading">
+        <div class="brand-header">
+          <div class="brand-lockup">
+            <svg class="brand-icon" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+              <defs>
+                <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#25b4b0" />
+                  <stop offset="100%" stop-color="#1b78b8" />
+                </linearGradient>
+              </defs>
+              <rect x="27" y="4" width="10" height="18" rx="2" fill="#179c9b" />
+              <rect x="23" y="8" width="18" height="10" rx="2" fill="#179c9b" />
+              <path
+                d="M12 18h40v18c0 13.5-9.5 21.5-20 25-10.5-3.5-20-11.5-20-25V18z"
+                fill="url(#shieldGrad)"
+              />
+              <path
+                d="M15 36h9l4-8 6 15 4-7h14"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h1 class="brand-wordmark">
+              <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
+            </h1>
+          </div>
+          <p class="brand-tagline">Your health records, right in your pocket</p>
+          <p class="brand-badge">
+            <span class="brand-badge-lead">
+              <svg class="brand-badge-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M7 11V8a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 12.5v8A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-8A1.5 1.5 0 0 1 5.5 11H7zm2 0h6V8a3 3 0 0 0-6 0v3z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>Secure</span>
+            </span>
+            <span> Health Wallet</span>
+          </p>
+        </div>
+
+        <h2 id="signed-out-heading">Welcome Back</h2>
+        <p id="signed-out-subheading">Sign in to access your conditions, results, devices, and records.</p>
+
+        <div class="auth-actions">
+          <a href="./launch.html" class="btn-signin">Sign in</a>
+          <a href="./health.html" class="btn-health">Health check</a>
+        </div>
       </section>
-      <section class="panel" aria-labelledby="results-heading">
-        <h2 id="results-heading">Recent results</h2>
-        <p id="observations-loading" class="status" role="status" aria-live="polite">Loading your recent results…</p>
-        <p id="observations-empty" class="empty" hidden>This sandbox patient has no matching observations.</p>
-        <dl class="results">
-          <div class="result-row"><dt>Height</dt><dd><span class="result-value" id="height-value">Loading…</span><br><time class="result-date" id="height-date"></time></dd></div>
-          <div class="result-row"><dt>Blood pressure</dt><dd><span class="result-value" id="blood-pressure-value">Loading…</span><br><time class="result-date" id="blood-pressure-date"></time></dd></div>
-          <div class="result-row"><dt>HDL</dt><dd><span class="result-value" id="hdl-value">Loading…</span><br><time class="result-date" id="hdl-date"></time></dd></div>
-          <div class="result-row"><dt>LDL</dt><dd><span class="result-value" id="ldl-value">Loading…</span><br><time class="result-date" id="ldl-date"></time></dd></div>
-        </dl>
+
+      <section id="signed-in" class="panel hidden" aria-live="polite">
+        <div class="toolbar">
+          <div>
+            <h2 id="patient-name" style="margin: 0;">Patient Record</h2>
+            <div id="patient-meta" class="meta"></div>
+          </div>
+          <div>
+            <button id="refresh-btn" type="button">Refresh</button>
+            <button id="sign-out-btn" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <div id="status-banner" class="card hidden"></div>
+
+        <div class="grid">
+          <section class="card" aria-labelledby="demographics-heading">
+            <h3 id="demographics-heading">Demographics</h3>
+            <div id="demographics-content" class="meta">Loading...</div>
+          </section>
+
+          <section class="card" aria-labelledby="conditions-heading">
+            <h3 id="conditions-heading">Active &amp; Reported Conditions</h3>
+            <div id="conditions-content" class="meta">Loading...</div>
+          </section>
+
+          <section class="card" aria-labelledby="observations-heading">
+            <h3 id="observations-heading">Recent Vitals &amp; Lab Observations</h3>
+            <div id="observations-content" class="meta">Loading...</div>
+          </section>
+
+          <section class="card" aria-labelledby="devices-heading">
+            <h3 id="devices-heading">Connected / Recorded Devices</h3>
+            <div id="devices-content" class="meta">Loading...</div>
+          </section>
+        </div>
       </section>
+    </main>
 
-      <section class="panel" aria-labelledby="devices-heading">
-        <h2 id="devices-heading">Mobility aids and devices</h2>
-        <p id="devices-status" class="status" role="status" aria-live="polite">Loading devices…</p>
-        <ul id="devices" class="cards"></ul>
-      </section>
-
-      <section class="panel" aria-labelledby="precautions-heading">
-        <h2 id="precautions-heading">Conditions and allergies</h2>
-        <p id="precautions-status" class="status" role="status" aria-live="polite">Loading conditions and allergies…</p>
-        <h3>Conditions</h3>
-        <ul id="conditions" class="cards"></ul>
-        <h3>Allergies</h3>
-        <ul id="allergies" class="cards"></ul>
-      </section>
-
-      <section class="panel" aria-labelledby="medications-heading">
-        <h2 id="medications-heading">Active prescriptions</h2>
-        <p id="medications-status" class="status" role="status" aria-live="polite">Loading active prescriptions…</p>
-        <ul id="medications" class="cards"></ul>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
-  </main>
-
-  <script>
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-
-    FHIR.oauth2.ready()
-      .then(function (client) {
-        document.getElementById("signed-out").hidden = true;
-        document.getElementById("record").hidden = false;
-        return loadRecord(client);
-      })
-      .catch(function () {
-        if (cameBackFromAuth) {
-          showRecordError("Sign-in did not finish. Please return to the sign-in page and try again.");
-        }
-      });
-
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
-
-    // This requests the signed-in Patient, five patient-specific data buckets, and six LOINC observation searches; it reads each Bundle entry's resource and lets you see patient details even if another search fails.
-    function loadRecord(client) {
-      var patientId = client.patient.id;
-      return client.patient.read().then(function (patient) {
-        renderPatient(patient);
-        var observations = [
-          searchObservation(client, patientId, "8302-2"),
-          searchObservation(client, patientId, "85354-9"),
-          searchObservation(client, patientId, "8480-6"),
-          searchObservation(client, patientId, "8462-4"),
-          searchObservation(client, patientId, "2085-9"),
-          searchObservation(client, patientId, "13457-7")
-        ];
-        return Promise.all([
-          searchResources(client, "DeviceUseStatement", patientId),
-          searchResources(client, "Device", patientId),
-          searchResources(client, "Condition", patientId),
-          searchResources(client, "AllergyIntolerance", patientId),
-          searchResources(client, "MedicationRequest", patientId),
-          Promise.all(observations)
-        ]);
-      }).then(function (groups) {
-        var observationResults = groups[5];
-        renderObservations(observationResults);
-        renderDevices(groups[0], groups[1]);
-        renderPrecautions(groups[2], groups[3]);
-        renderMedications(groups[4]);
-      }).catch(function () {
-        ["patient-name", "patient-gender", "patient-birth-date", "patient-age", "emergency-contact", "preferred-contact", "preferred-language"].forEach(function (id) {
-          document.getElementById(id).textContent = "Not recorded";
-        });
-        showRecordError("We couldn't load your patient details. Please sign in again.");
-      });
-    }
-
-    // This requests one FHIR resource type for the authorized patient ID and reads Bundle.entry.resource; the section shows its records or a plain-language error.
-    function searchResources(client, type, patientId) {
-      var query = type + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
-      return client.request(query).then(function (bundle) {
-        var items = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        return { items: items, failed: false };
-      }).catch(function () {
-        return { items: [], failed: true };
-      });
-    }
-
-    // This requests observations for one exact LOINC code and the authorized patient ID, then reads Bundle.entry.resource; the result row shows the newest matching measurement or a clear error.
-    function searchObservation(client, patientId, loincCode) {
-      var token = encodeURIComponent("http://loinc.org|" + loincCode);
-      var query = "Observation?patient=" + encodeURIComponent(patientId) + "&code=" + token + "&_count=100";
-      return client.request(query).then(function (bundle) {
-        var items = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        return { code: loincCode, items: items.filter(function (item) { return hasCode(item.code, loincCode); }), failed: false };
-      }).catch(function () {
-        return { code: loincCode, items: [], failed: true };
-      });
-    }
-
-    // This reads Patient.name, gender, birthDate, contact, telecom, and communication; it fills the first card so identity and contact details remain visible when later searches fail.
-    function renderPatient(patient) {
-      document.getElementById("patient-name").textContent = formatName(patient);
-      document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
-      document.getElementById("patient-birth-date").textContent = formatDate(patient.birthDate) || "Not recorded";
-      document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
-      document.getElementById("emergency-contact").textContent = emergencyContact(patient);
-      document.getElementById("preferred-contact").textContent = preferredContact(patient);
-      document.getElementById("preferred-language").textContent = preferredLanguage(patient);
-    }
-
-    // This reads all Patient.name entries and joins available text, given, and family fields; the card shows a safe name or “Name not recorded.”
-    function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names.filter(Boolean)[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.filter(Boolean).join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
-    }
-
-    // This reads Patient.contact name, relationship, and telecom fields; the patient card shows the emergency contact and any listed phone or email.
-    function emergencyContact(patient) {
-      var contacts = Array.isArray(patient.contact) ? patient.contact : [];
-      var contact = contacts.filter(function (item) {
-        var relationship = codeText(item && item.relationship).toLowerCase();
-        return relationship.indexOf("emerg") !== -1 || relationship === "c" || relationship === "ec";
-      })[0];
-      if (!contact) return "Not recorded";
-      var parts = [];
-      var name = contact.name ? formatName({ name: [contact.name] }) : "";
-      if (name) parts.push(name);
-      var relationshipText = codeText(contact.relationship);
-      if (relationshipText) parts.push(relationshipText);
-      (contact.telecom || []).forEach(function (point) {
-        if (point && point.value) parts.push((point.system ? point.system + ": " : "") + point.value);
-      });
-      return parts.join(" · ") || "Not recorded";
-    }
-
-    // This reads Patient.telecom rank, system, use, and value; the card shows the preferred phone or email method when the patient record lists one.
-    function preferredContact(patient) {
-      var points = (Array.isArray(patient.telecom) ? patient.telecom : []).filter(function (point) { return point && point.value; });
-      points.sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
-      var point = points[0];
-      if (!point) return "Not recorded";
-      var method = point.system || "Contact";
-      if (point.use) method += " (" + point.use + ")";
-      return method + ": " + point.value;
-    }
-
-    // This reads Patient.communication entries, preferring the entry marked preferred and then its language.text or coding display; the card shows the preferred language when recorded.
-    function preferredLanguage(patient) {
-      var entries = Array.isArray(patient.communication) ? patient.communication : [];
-      var preferred = entries.filter(function (item) { return item && item.preferred; })[0] || entries[0];
-      return preferred ? codeText(preferred.language) || "Not recorded" : "Not recorded";
-    }
-
-    // This turns a FHIR date into a readable local date without shifting date-only values; the identity and result cards show “Not recorded” when no date exists.
-    function formatDate(value) {
-      if (!value) return "";
-      var date;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        var parts = value.split("-").map(Number);
-        date = new Date(parts[0], parts[1] - 1, parts[2]);
-      } else {
-        date = new Date(value);
-      }
-      if (isNaN(date.getTime())) return "";
-      return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" }).format(date);
-    }
-
-    // This reads the Patient.birthDate year, month, and day; the identity card shows the calculated age or “Not recorded.”
-    function formatAge(birthDate) {
-      if (!birthDate) return "Not recorded";
-      var parts = birthDate.split("-").map(Number);
-      var year = parts[0];
-      var month = parts[1] || 1;
-      var day = parts[2] || 1;
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age -= 1;
-      return age >= 0 ? age + (age === 1 ? " year" : " years") : "Not recorded";
-    }
-
-    // This reads CodeableConcept.text or the first coding display/code; the patient sees a readable clinical label instead of an opaque FHIR object.
-    function codeText(codeable) {
-      if (!codeable) return "";
-      if (Array.isArray(codeable)) return codeable.map(codeText).filter(Boolean).join(", ");
-      if (codeable.text) return codeable.text;
-      var coding = (codeable.coding || []).filter(Boolean)[0];
-      return (coding && (coding.display || coding.code)) || "";
-    }
-
-    // This checks a CodeableConcept's coding array for the requested code; only the matching LOINC observation is used for each result row.
-    function hasCode(codeable, code) {
-      return !!(codeable && (codeable.coding || []).some(function (coding) {
-        return coding && coding.code === code && (!coding.system || coding.system === "http://loinc.org" || coding.system === "https://loinc.org");
-      }));
-    }
-
-    // This reads observation.code and effectiveDateTime, effectivePeriod.start, or issued; the row shows the most recent resource for its LOINC code.
-    function mostRecent(items) {
-      return items.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); })[0] || null;
-    }
-
-    // This reads effectiveDateTime, effectivePeriod.start, or issued from an Observation; the newest result is selected when a code has several records.
-    function observationTime(resource) {
-      var value = resource.effectiveDateTime || (resource.effectivePeriod && resource.effectivePeriod.start) || resource.issued;
-      var time = value ? new Date(value).getTime() : NaN;
-      return isNaN(time) ? -Infinity : time;
-    }
-
-    // This reads valueQuantity.value, unit, or code; a result row shows the number with its unit or “Not recorded.”
-    function quantityText(quantity, fallbackUnit) {
-      if (!quantity || quantity.value == null) return "Not recorded";
-      var unit = quantity.unit || quantity.code || fallbackUnit || "unit not recorded";
-      if (unit === "mm[Hg]") unit = "mmHg";
-      return String(quantity.value) + " " + unit;
-    }
-
-    // This reads an Observation's effective date or issued date; each result row shows the date or “Result date not recorded.”
-    function setResultDate(id, resource) {
-      var node = document.getElementById(id);
-      var rawDate = resource && (resource.effectiveDateTime || (resource.effectivePeriod && resource.effectivePeriod.start) || resource.issued);
-      node.textContent = formatDate(rawDate) || "Result date not recorded";
-      if (rawDate) node.setAttribute("datetime", rawDate);
-      else node.removeAttribute("datetime");
-    }
-
-    // This reads each requested LOINC result and blood-pressure panel components; the four labeled rows show the newest value, date, “Not recorded,” or a plain-language search error.
-    function renderObservations(searches) {
-      var byCode = {};
-      searches.forEach(function (result) { byCode[result.code] = result; });
-      var allItems = searches.reduce(function (all, result) { return all.concat(result.items); }, []);
-      var anyFailed = searches.some(function (result) { return result.failed; });
-      document.getElementById("observations-loading").hidden = true;
-      document.getElementById("observations-empty").hidden = allItems.length > 0 || anyFailed;
-      setSimpleObservation("height", mostRecent(byCode["8302-2"].items), byCode["8302-2"].failed);
-      setSimpleObservation("hdl", mostRecent(byCode["2085-9"].items), byCode["2085-9"].failed);
-      setSimpleObservation("ldl", mostRecent(byCode["13457-7"].items), byCode["13457-7"].failed);
-      setBloodPressure(byCode);
-    }
-
-    // This reads the selected Observation.valueQuantity and its effective or issued date; the named row shows its number and unit, “Not recorded,” or a search error.
-    function setSimpleObservation(prefix, resource, failed) {
-      var valueNode = document.getElementById(prefix + "-value");
-      if (failed) {
-        valueNode.textContent = "Could not load this result. Your patient details are still available.";
-        setResultDate(prefix + "-date", null);
-        return;
-      }
-      valueNode.textContent = resource ? quantityText(resource.valueQuantity) : "Not recorded";
-      setResultDate(prefix + "-date", resource);
-    }
-
-    // This reads panel component.valueQuantity for codes 8480-6 and 8462-4, or the newest separate systolic and diastolic observations; the row shows systolic/diastolic with a unit or “Not recorded.”
-    function setBloodPressure(byCode) {
-      var valueNode = document.getElementById("blood-pressure-value");
-      var dateNodeId = "blood-pressure-date";
-      var panels = byCode["85354-9"].items.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); });
-      var panelPair = null;
-      panels.some(function (panel) {
-        var components = Array.isArray(panel.component) ? panel.component : [];
-        var systolic = components.filter(function (item) { return hasCode(item.code, "8480-6"); })[0];
-        var diastolic = components.filter(function (item) { return hasCode(item.code, "8462-4"); })[0];
-        if (systolic && diastolic && systolic.valueQuantity && systolic.valueQuantity.value != null && diastolic.valueQuantity && diastolic.valueQuantity.value != null) {
-          panelPair = { systolic: systolic.valueQuantity, diastolic: diastolic.valueQuantity, resource: panel };
-          return true;
-        }
-        return false;
-      });
-
-      var systolicResult = mostRecent(byCode["8480-6"].items);
-      var diastolicResult = mostRecent(byCode["8462-4"].items);
-      var pair = panelPair || (systolicResult && diastolicResult ? {
-        systolic: systolicResult.valueQuantity,
-        diastolic: diastolicResult.valueQuantity,
-        resource: observationTime(systolicResult) >= observationTime(diastolicResult) ? systolicResult : diastolicResult
-      } : null);
-
-      if (pair && pair.systolic && pair.diastolic && pair.systolic.value != null && pair.diastolic.value != null) {
-        var systolicUnit = pair.systolic.unit || pair.systolic.code || "mmHg";
-        var diastolicUnit = pair.diastolic.unit || pair.diastolic.code || "mmHg";
-        if (systolicUnit === "mm[Hg]") systolicUnit = "mmHg";
-        if (diastolicUnit === "mm[Hg]") diastolicUnit = "mmHg";
-        valueNode.textContent = String(pair.systolic.value) + "/" + String(pair.diastolic.value) + " " + (systolicUnit === diastolicUnit ? systolicUnit : systolicUnit + " / " + diastolicUnit);
-        setResultDate(dateNodeId, pair.resource);
-      } else if (byCode["85354-9"].failed || byCode["8480-6"].failed || byCode["8462-4"].failed) {
-        valueNode.textContent = "Could not load this result. Your patient details are still available.";
-        setResultDate(dateNodeId, null);
-      } else {
-        valueNode.textContent = "Not recorded";
-        setResultDate(dateNodeId, null);
-      }
-    }
-
-    // This reads DeviceUseStatement.device, status, reasonCode, and linked Device names plus active Device records; the section lists mobility aids and devices or an empty message.
-    function renderDevices(useStatements, devices) {
-      var list = document.getElementById("devices");
-      var status = document.getElementById("devices-status");
-      var activeDevices = devices.items.filter(function (item) { return !item.status || item.status === "active"; });
-      var activeUses = useStatements.items.filter(function (item) { return item.status === "active"; });
-      var byId = {};
-      activeDevices.forEach(function (device) { if (device.id) byId[device.id] = device; });
-      var entries = [];
-      activeUses.forEach(function (use) {
-        var reference = use.device || use.deviceReference || {};
-        var referenceId = (reference.reference || "").split("/").pop();
-        var device = byId[referenceId];
-        var label = reference.display || deviceName(device) || codeText(device && device.type) || "Mobility aid or device";
-        var detail = codeText((use.reasonCode || [])[0]) || "In use";
-        entries.push({ name: label, detail: detail });
-      });
-      activeDevices.forEach(function (device) {
-        var name = deviceName(device) || codeText(device.type) || "Device";
-        if (!entries.some(function (entry) { return entry.name.toLowerCase() === name.toLowerCase(); })) {
-          entries.push({ name: name, detail: "Active device" });
-        }
-      });
-      if (entries.length && (useStatements.failed || devices.failed)) {
-        status.textContent = "Some device records could not be loaded. Other devices on record are shown below.";
-      } else if (entries.length) {
-        status.textContent = "Current devices on record";
-      } else if (useStatements.failed || devices.failed) {
-        status.textContent = "We couldn't load devices. Your patient details are still available.";
-      } else {
-        status.textContent = "No active mobility aids or devices are recorded.";
-      }
-      renderCards(list, entries);
-    }
-
-    // This reads Device.deviceName.name and Device.type; the device list shows the most descriptive available name.
-    function deviceName(device) {
-      if (!device) return "";
-      var names = Array.isArray(device.deviceName) ? device.deviceName : [];
-      var preferred = names.filter(function (item) { return item && (item.type === "user-friendly-name" || item.type === "manufacturer-name"); })[0] || names[0];
-      return (preferred && preferred.name) || "";
-    }
-
-    // This reads Condition.code, clinicalStatus, and note plus AllergyIntolerance.code, criticality, reaction, and note; the page presents the patient's conditions and safety precautions as text.
-    function renderPrecautions(conditions, allergies) {
-      var status = document.getElementById("precautions-status");
-      if (conditions.failed || allergies.failed) {
-        status.textContent = "We couldn't load all conditions and allergies. Your patient details are still available.";
-      } else {
-        status.textContent = "Conditions and allergies on record";
-      }
-      var conditionItems = conditions.items.map(function (item) {
-        var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
-        return { name: codeText(item.code) || "Condition", detail: detail };
-      });
-      var allergyItems = allergies.items.map(function (item) {
-        var reaction = (item.reaction || []).map(function (entry) { return codeText((entry.manifestation || [])[0]); }).filter(Boolean).join(", ");
-        var detail = [item.criticality ? "Criticality: " + item.criticality : "", codeText(item.clinicalStatus), reaction, noteText(item.note)].filter(Boolean).join(" · ");
-        return { name: codeText(item.code) || "Allergy or intolerance", detail: detail };
-      });
-      if (conditions.failed) conditionItems = [{ name: "Conditions could not be loaded", detail: "Please try again later." }];
-      if (allergies.failed) allergyItems = [{ name: "Allergies could not be loaded", detail: "Please try again later." }];
-      if (!conditions.failed && !conditionItems.length) conditionItems = [{ name: "No conditions recorded", detail: "" }];
-      if (!allergies.failed && !allergyItems.length) allergyItems = [{ name: "No allergies recorded", detail: "" }];
-      renderCards(document.getElementById("conditions"), conditionItems);
-      renderCards(document.getElementById("allergies"), allergyItems);
-    }
-
-    // This reads Annotation.text values from a resource's note field; the condition or allergy card shows any free-text precautions.
-    function noteText(notes) {
-      return (Array.isArray(notes) ? notes : []).map(function (note) { return note && note.text; }).filter(Boolean).join("; ");
-    }
-
-    // This reads active MedicationRequest.status, medicationCodeableConcept or medicationReference, dosageInstruction, and authoredOn; each prescription card shows its name and directions when present.
-    function renderMedications(search) {
-      var status = document.getElementById("medications-status");
-      if (search.failed) {
-        status.textContent = "We couldn't load prescriptions. Your patient details are still available.";
-        return;
-      }
-      var active = search.items.filter(function (item) { return item.status === "active"; });
-      var entries = active.map(function (item) {
-        var medication = codeText(item.medicationCodeableConcept) || (item.medicationReference && item.medicationReference.display) || "Medication";
-        var dosage = (item.dosageInstruction || []).map(function (instruction) {
-          if (instruction.text) return instruction.text;
-          var dose = instruction.doseAndRate && instruction.doseAndRate[0] && instruction.doseAndRate[0].doseQuantity;
-          var parts = [];
-          if (dose && dose.value != null) parts.push(quantityText(dose));
-          if (instruction.route) parts.push("Route: " + codeText(instruction.route));
-          if (instruction.timing && instruction.timing.code) parts.push(codeText(instruction.timing.code));
-          return parts.join(" · ");
-        }).filter(Boolean).join(" · ");
-        var date = formatDate(item.authoredOn);
-        return { name: medication, detail: [dosage, date ? "Prescribed " + date : ""].filter(Boolean).join(" · ") };
-      });
-      status.textContent = entries.length ? "Active prescriptions on record" : "No active prescriptions are recorded.";
-      renderCards(document.getElementById("medications"), entries);
-    }
-
-    // This creates text-only cards from a label and detail list; patients see readable records without clinical data being interpreted as HTML.
-    function renderCards(list, entries) {
-      list.textContent = "";
-      entries.forEach(function (entry) {
-        var item = document.createElement("li");
-        var title = document.createElement("span");
-        title.className = "item-title";
-        title.textContent = entry.name;
-        item.appendChild(title);
-        if (entry.detail) {
-          var detail = document.createElement("span");
-          detail.className = "item-detail";
-          detail.textContent = entry.detail;
-          item.appendChild(detail);
-        }
-        list.appendChild(item);
-      });
-    }
-
-    // This reads a SMART or FHIR error only to show a plain-language page message; patient details and their loading errors stay visible as text.
-    function showRecordError(message) {
-      var node = document.getElementById("record-error");
-      node.hidden = false;
-      node.textContent = message;
-    }
-  </script>
-</body>
+    <script type="module" src="./app.js"></script>
+  </body>
 </html>
