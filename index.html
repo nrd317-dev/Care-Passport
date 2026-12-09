@@ -98,12 +98,8 @@
       main { width: min(100% - 1.25rem, 70rem); padding-top: 1.25rem; }
       .result-row { grid-template-columns: 1fr; gap: 0.2rem; }
     }
-    #signed-out-heading,
-#signed-out-subheading {
-  max-width: 34ch;
-  margin-inline: auto;
-  text-align: center;
-}
+    #signed-out-heading, #signed-out-subheading { text-align: center; }
+    #signed-out-subheading { max-width: 34ch; margin-inline: auto; }
   </style>
 </head>
 <body>
@@ -144,7 +140,7 @@
     <p class="brand-badge">Secure Health Wallet</p>
   </div>
       <h2 id="signed-out-heading">Welcome Back</h2>
-      <h3 id="signed-out-heading">Sign in to access your conditions, results, devices, and records.</h3>
+      <h3 id="signed-out-subheading">Sign in to access your conditions, results, devices, and records.</h3>
       <p>This page displays information from the patient record you choose in the SMART sandbox.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
