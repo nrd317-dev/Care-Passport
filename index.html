@@ -210,41 +210,6 @@
     <p id="record-error" class="error" role="alert" hidden></p>
     
     <section id="record" hidden aria-label="Patient record">
-  
-   <div class="wellpocket-branding">
- 
-        <!-- Teal to Blue Gradient for the Pocket -->
-        <linearGradient id="pocketGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="50%" stop-color="#0D9488" />
-          <stop offset="100%" stop-color="#0284C7" />
-        </linearGradient>
-        <!-- Shadow for subtle depth -->
-        <filter id="subtleShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0D9488" flood-opacity="0.2" />
-        </filter>
-      </defs>
-
-      <!-- Pocket Outer Base -->
-      <path d="M 30,35 
-               C 30,22 45,22 50,22 
-               L 70,22 
-               C 75,22 90,22 90,35 
-               L 90,65 
-               C 90,85 75,98 60,98 
-               C 45,98 30,85 30,65 
-               Z" 
-            fill="url(#pocketGradient)" 
-            filter="url(#subtleShadow)" />
-
-    </svg>
-  </div>
-
-  <!-- Brand Typography -->
-  <h1 class="brand-title">
-    <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
-  </h1>
-      
         <h2 id="patient-heading">Patient details</h2>
         <p id="patient-name" class="patient-name">Loading patient…</p>
         <dl class="detail-grid">
