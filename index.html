@@ -109,23 +109,39 @@
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.btn-signin:hover {
-  background: #128281;
+.btn-signin:hover { background: #128281; }
+.btn-signin:active { transform: translateY(1px); }
+.btn-signin:focus-visible { outline: 3px solid #79d4d2; outline-offset: 2px; }
+.btn-health { color: #156b78; font-size: 0.92rem; text-decoration: underline; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 3.1rem;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid #b8dedb;
+  border-radius: 0.75rem;
+  background: #e8f6f5;
+  color: #15807d;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.btn-signin:active {
+.btn-health:hover {
+  background: #d7efed;
+  border-color: #98cfc9;
+}
+
+.btn-health:active {
   transform: translateY(1px);
 }
 
-.btn-signin:focus-visible {
+.btn-health:focus-visible {
   outline: 3px solid #79d4d2;
   outline-offset: 2px;
-}
-
-.secondary-link {
-  color: #156b78;
-  font-size: 0.92rem;
-  text-decoration: underline;
 }
   </style>
 </head>
@@ -170,7 +186,7 @@
       <h4 id="signed-out-subheading">Sign in to access your conditions, results, devices, and records.</h4>
        <div class="auth-actions">
         <a href="./launch.html" class="btn-signin">Sign in</a>
-        <a href="./health.html" class="secondary-link">Health check</a> </div>
+        <a href="./health.html" class="btn-health">Health check</a> </div>
     </section>
 
     <p id="record-error" class="error" role="alert" hidden></p>
