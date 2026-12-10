@@ -98,11 +98,6 @@
     dt { font-weight: 700; }
     dd { margin: 0.15rem 0 0; overflow-wrap: anywhere; }
     .record {margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid #bdcbd4; border-radius: 0.75rem; background: #fff; }
-    .results { display: grid; gap: 0.7rem; margin: 0; }
-    .result-row { display: grid; grid-template-columns: minmax(9rem, 0.7fr) minmax(0, 1.6fr); gap: 0.25rem 1rem; padding: 0.85rem 0; border-bottom: 1px solid #d8e1e6; }
-    .result-row:last-child { border-bottom: 0; }
-    .result-value { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
-    .result-date, .muted { color: #435866; font-size: 0.95rem; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
     .cards li { padding: 0.9rem 1rem; border: 1px solid #d1dde3; border-radius: 0.55rem; background: #fff; }
     .item-title { display: block; font-size: 1.1rem; font-weight: 700; }
@@ -232,22 +227,7 @@
       <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
     </dl>
   </div>
-
-  <section class="panel" aria-labelledby="results-heading">
-    
-      <section class="panel" aria-labelledby="results-heading">
-        <h2 id="results-heading">Recent results</h2>
-        <p id="observations-loading" class="status" role="status" aria-live="polite">Loading your recent results…</p>
-        <p id="observations-empty" class="empty" hidden>This sandbox patient has no matching observations.</p>
-        <dl class="results">
-          <div class="result-row"><dt>Height</dt><dd><span class="result-value" id="height-value">Loading…</span><br><time class="result-date" id="height-date"></time></dd></div>
-          <div class="result-row"><dt>Blood pressure</dt><dd><span class="result-value" id="blood-pressure-value">Loading…</span><br><time class="result-date" id="blood-pressure-date"></time></dd></div>
-          <div class="result-row"><dt>HDL</dt><dd><span class="result-value" id="hdl-value">Loading…</span><br><time class="result-date" id="hdl-date"></time></dd></div>
-          <div class="result-row"><dt>LDL</dt><dd><span class="result-value" id="ldl-value">Loading…</span><br><time class="result-date" id="ldl-date"></time></dd></div>
-        </dl>
-      </section>
-  </section>
-
+      
       <section class="panel" aria-labelledby="devices-heading">
         <h2 id="devices-heading">Mobility aids and devices</h2>
         <p id="devices-status" class="status" role="status" aria-live="polite">Loading devices…</p>
@@ -300,25 +280,14 @@
       var patientId = client.patient.id;
       return client.patient.read().then(function (patient) {
         renderPatient(patient);
-        var observations = [
-          searchObservation(client, patientId, "8302-2"),
-          searchObservation(client, patientId, "85354-9"),
-          searchObservation(client, patientId, "8480-6"),
-          searchObservation(client, patientId, "8462-4"),
-          searchObservation(client, patientId, "2085-9"),
-          searchObservation(client, patientId, "13457-7")
-        ];
         return Promise.all([
           searchResources(client, "DeviceUseStatement", patientId),
           searchResources(client, "Device", patientId),
           searchResources(client, "Condition", patientId),
           searchResources(client, "AllergyIntolerance", patientId),
           searchResources(client, "MedicationRequest", patientId),
-          Promise.all(observations)
         ]);
       }).then(function (groups) {
-        var observationResults = groups[5];
-        renderObservations(observationResults);
         renderDevices(groups[0], groups[1]);
         renderPrecautions(groups[2], groups[3]);
         renderMedications(groups[4]);
@@ -338,18 +307,6 @@
         return { items: items, failed: false };
       }).catch(function () {
         return { items: [], failed: true };
-      });
-    }
-
-    // This requests observations for one exact LOINC code and the authorized patient ID, then reads Bundle.entry.resource; the result row shows the newest matching measurement or a clear error.
-    function searchObservation(client, patientId, loincCode) {
-      var token = encodeURIComponent("http://loinc.org|" + loincCode);
-      var query = "Observation?patient=" + encodeURIComponent(patientId) + "&code=" + token + "&_count=100";
-      return client.request(query).then(function (bundle) {
-        var items = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        return { code: loincCode, items: items.filter(function (item) { return hasCode(item.code, loincCode); }), failed: false };
-      }).catch(function () {
-        return { code: loincCode, items: [], failed: true };
       });
     }
 
@@ -481,73 +438,6 @@
       node.textContent = formatDate(rawDate) || "Result date not recorded";
       if (rawDate) node.setAttribute("datetime", rawDate);
       else node.removeAttribute("datetime");
-    }
-
-    // This reads each requested LOINC result and blood-pressure panel components; the four labeled rows show the newest value, date, “Not recorded,” or a plain-language search error.
-    function renderObservations(searches) {
-      var byCode = {};
-      searches.forEach(function (result) { byCode[result.code] = result; });
-      var allItems = searches.reduce(function (all, result) { return all.concat(result.items); }, []);
-      var anyFailed = searches.some(function (result) { return result.failed; });
-      document.getElementById("observations-loading").hidden = true;
-      document.getElementById("observations-empty").hidden = allItems.length > 0 || anyFailed;
-      setSimpleObservation("height", mostRecent(byCode["8302-2"].items), byCode["8302-2"].failed);
-      setSimpleObservation("hdl", mostRecent(byCode["2085-9"].items), byCode["2085-9"].failed);
-      setSimpleObservation("ldl", mostRecent(byCode["13457-7"].items), byCode["13457-7"].failed);
-      setBloodPressure(byCode);
-    }
-
-    // This reads the selected Observation.valueQuantity and its effective or issued date; the named row shows its number and unit, “Not recorded,” or a search error.
-    function setSimpleObservation(prefix, resource, failed) {
-      var valueNode = document.getElementById(prefix + "-value");
-      if (failed) {
-        valueNode.textContent = "Could not load this result. Your patient details are still available.";
-        setResultDate(prefix + "-date", null);
-        return;
-      }
-      valueNode.textContent = resource ? quantityText(resource.valueQuantity) : "Not recorded";
-      setResultDate(prefix + "-date", resource);
-    }
-
-    // This reads panel component.valueQuantity for codes 8480-6 and 8462-4, or the newest separate systolic and diastolic observations; the row shows systolic/diastolic with a unit or “Not recorded.”
-    function setBloodPressure(byCode) {
-      var valueNode = document.getElementById("blood-pressure-value");
-      var dateNodeId = "blood-pressure-date";
-      var panels = byCode["85354-9"].items.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); });
-      var panelPair = null;
-      panels.some(function (panel) {
-        var components = Array.isArray(panel.component) ? panel.component : [];
-        var systolic = components.filter(function (item) { return hasCode(item.code, "8480-6"); })[0];
-        var diastolic = components.filter(function (item) { return hasCode(item.code, "8462-4"); })[0];
-        if (systolic && diastolic && systolic.valueQuantity && systolic.valueQuantity.value != null && diastolic.valueQuantity && diastolic.valueQuantity.value != null) {
-          panelPair = { systolic: systolic.valueQuantity, diastolic: diastolic.valueQuantity, resource: panel };
-          return true;
-        }
-        return false;
-      });
-
-      var systolicResult = mostRecent(byCode["8480-6"].items);
-      var diastolicResult = mostRecent(byCode["8462-4"].items);
-      var pair = panelPair || (systolicResult && diastolicResult ? {
-        systolic: systolicResult.valueQuantity,
-        diastolic: diastolicResult.valueQuantity,
-        resource: observationTime(systolicResult) >= observationTime(diastolicResult) ? systolicResult : diastolicResult
-      } : null);
-
-      if (pair && pair.systolic && pair.diastolic && pair.systolic.value != null && pair.diastolic.value != null) {
-        var systolicUnit = pair.systolic.unit || pair.systolic.code || "mmHg";
-        var diastolicUnit = pair.diastolic.unit || pair.diastolic.code || "mmHg";
-        if (systolicUnit === "mm[Hg]") systolicUnit = "mmHg";
-        if (diastolicUnit === "mm[Hg]") diastolicUnit = "mmHg";
-        valueNode.textContent = String(pair.systolic.value) + "/" + String(pair.diastolic.value) + " " + (systolicUnit === diastolicUnit ? systolicUnit : systolicUnit + " / " + diastolicUnit);
-        setResultDate(dateNodeId, pair.resource);
-      } else if (byCode["85354-9"].failed || byCode["8480-6"].failed || byCode["8462-4"].failed) {
-        valueNode.textContent = "Could not load this result. Your patient details are still available.";
-        setResultDate(dateNodeId, null);
-      } else {
-        valueNode.textContent = "Not recorded";
-        setResultDate(dateNodeId, null);
-      }
     }
 
     // This reads DeviceUseStatement.device, status, reasonCode, and linked Device names plus active Device records; the section lists mobility aids and devices or an empty message.
