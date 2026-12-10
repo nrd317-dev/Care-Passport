@@ -236,26 +236,43 @@ function renderFlags(search) {
   renderCards(document.getElementById("flags"), activeFlags);
 }
 
+function isActiveClinicalStatus(status, activeCodes) {
+  activeCodes = activeCodes || ["active"];
+  if (typeof status === "string") return activeCodes.indexOf(status.trim().toLowerCase()) !== -1;
+  if (!status) return false;
+  var codings = Array.isArray(status.coding) ? status.coding : [];
+  if (codings.length) {
+    return codings.some(function (coding) {
+      var value = coding && (coding.code || coding.display);
+      return typeof value === "string" && activeCodes.indexOf(value.trim().toLowerCase()) !== -1;
+    });
+  }
+  return typeof status.text === "string" && activeCodes.indexOf(status.text.trim().toLowerCase()) !== -1;
+}
 function renderPrecautions(conditions, allergies) {
   var status = document.getElementById("precautions-status");
   if (conditions.failed || allergies.failed) {
     status.textContent = "We couldn't load all conditions and allergies. Your patient details are still available.";
   } else {
-    status.textContent = "Conditions and allergies on record";
+    status.textContent = "Active conditions and allergies on record";
   }
-  var conditionItems = conditions.items.map(function (item) {
-    var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
-    return { name: codeText(item.code) || "Condition", detail: detail };
-  });
-  var allergyItems = allergies.items.map(function (item) {
-    var reaction = (item.reaction || []).map(function (entry) { return codeText((entry.manifestation || [])[0]); }).filter(Boolean).join(", ");
-    var detail = [item.criticality ? "Criticality: " + item.criticality : "", codeText(item.clinicalStatus), reaction, noteText(item.note)].filter(Boolean).join(" · ");
-    return { name: codeText(item.code) || "Allergy or intolerance", detail: detail };
-  });
+  var conditionItems = conditions.items
+    .filter(function (item) { return isActiveClinicalStatus(item.clinicalStatus, ["active", "recurrence", "relapse"]); })
+    .map(function (item) {
+      var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
+      return { name: codeText(item.code) || "Condition", detail: detail };
+    });
+  var allergyItems = allergies.items
+    .filter(function (item) { return isActiveClinicalStatus(item.clinicalStatus); })
+    .map(function (item) {
+      var reaction = (item.reaction || []).map(function (entry) { return codeText((entry.manifestation || [])[0]); }).filter(Boolean).join(", ");
+      var detail = [item.criticality ? "Criticality: " + item.criticality : "", codeText(item.clinicalStatus), reaction, noteText(item.note)].filter(Boolean).join(" · ");
+      return { name: codeText(item.code) || "Allergy or intolerance", detail: detail };
+    });
   if (conditions.failed) conditionItems = [{ name: "Conditions could not be loaded", detail: "Please try again later." }];
   if (allergies.failed) allergyItems = [{ name: "Allergies could not be loaded", detail: "Please try again later." }];
-  if (!conditions.failed && !conditionItems.length) conditionItems = [{ name: "No conditions recorded", detail: "" }];
-  if (!allergies.failed && !allergyItems.length) allergyItems = [{ name: "No allergies recorded", detail: "" }];
+  if (!conditions.failed && !conditionItems.length) conditionItems = [{ name: "No active conditions recorded", detail: "" }];
+  if (!allergies.failed && !allergyItems.length) allergyItems = [{ name: "No active allergies recorded", detail: "" }];
   renderCards(document.getElementById("conditions"), conditionItems);
   renderCards(document.getElementById("allergies"), allergyItems);
 }
