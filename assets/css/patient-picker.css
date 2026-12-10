@@ -1,0 +1,15 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  max-width: 40rem;
+  line-height: 1.4;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+}
+
+.error {
+  color: #8a1f1f;
+}

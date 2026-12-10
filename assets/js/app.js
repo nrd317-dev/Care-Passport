@@ -1,0 +1,256 @@
+var params = new URLSearchParams(location.search);
+var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+ FHIR.oauth2.ready()
+  .then(function (client) {
+    document.getElementById("signed-out").hidden = true;
+    document.getElementById("record").hidden = false;
+    return loadRecord(client);
+  })
+  .catch(function () {
+    if (cameBackFromAuth) {
+      showRecordError("Sign-in did not finish. Please return to the sign-in page and try again.");
+    }
+  });
+ document.getElementById("sign-out").addEventListener("click", function (event) {
+  event.preventDefault();
+  sessionStorage.clear();
+  location.href = "./";
+});
+// Patient and record loading.
+function loadRecord(client) {
+  var patientId = client.patient.id;
+
+  return client.patient.read()
+    .then(function (patient) {
+      renderPatient(patient);
+
+      return Promise.all([
+        searchResources(client, "DeviceUseStatement", patientId),
+        searchResources(client, "Device", patientId),
+        searchResources(client, "Condition", patientId),
+        searchResources(client, "AllergyIntolerance", patientId),
+        searchResources(client, "MedicationRequest", patientId)
+      ]);
+    })
+    .then(function (groups) {
+      renderDevices(groups[0], groups[1]);
+      renderPrecautions(groups[2], groups[3]);
+      renderMedications(groups[4]);
+    })
+    .catch(function () {
+      ["patient-name", "patient-gender", "patient-birth-date", "patient-age", "emergency-contact", "preferred-contact", "preferred-language"].forEach(function (id) {
+        document.getElementById(id).textContent = "Not recorded";
+      });
+      showRecordError("We couldn't load your patient details. Please sign in again.");
+    });
+}
+
+function searchResources(client, type, patientId) {
+  var query = type + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
+  return client.request(query).then(function (bundle) {
+    var items = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
+    return { items: items, failed: false };
+  }).catch(function () {
+    return { items: [], failed: true };
+  });
+}
+// Patient identity and contact details.
+function renderPatient(patient) {
+  document.getElementById("patient-name").textContent = formatName(patient);
+  document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
+  document.getElementById("patient-birth-date").textContent = formatDate(patient.birthDate) || "Not recorded";
+  document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
+  document.getElementById("emergency-contact").textContent = emergencyContact(patient);
+  document.getElementById("preferred-contact").textContent = preferredContact(patient);
+  document.getElementById("preferred-language").textContent = preferredLanguage(patient);
+}
+function formatName(patient) {
+  var names = Array.isArray(patient.name) ? patient.name : [];
+  var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names.filter(Boolean)[0];
+  if (!name) return "Name not recorded";
+  if (name.text) return name.text;
+  var given = Array.isArray(name.given) ? name.given.filter(Boolean).join(" ") : "";
+  return (given + " " + (name.family || "")).trim() || "Name not recorded";
+}
+function emergencyContact(patient) {
+  var contacts = Array.isArray(patient.contact) ? patient.contact : [];
+  var contact = contacts.filter(function (item) {
+    var relationship = codeText(item && item.relationship).toLowerCase();
+    return relationship.indexOf("emerg") !== -1 || relationship === "c" || relationship === "ec";
+  })[0];
+  if (!contact) return "Not recorded";
+  var parts = [];
+  var name = contact.name ? formatName({ name: [contact.name] }) : "";
+  if (name) parts.push(name);
+  var relationshipText = codeText(contact.relationship);
+  if (relationshipText) parts.push(relationshipText);
+  (contact.telecom || []).forEach(function (point) {
+    if (point && point.value) parts.push((point.system ? point.system + ": " : "") + point.value);
+  });
+  return parts.join(" · ") || "Not recorded";
+}
+function preferredContact(patient) {
+  var points = (Array.isArray(patient.telecom) ? patient.telecom : []).filter(function (point) { return point && point.value; });
+  points.sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
+  var point = points[0];
+  if (!point) return "Not recorded";
+  var method = point.system || "Contact";
+  if (point.use) method += " (" + point.use + ")";
+  return method + ": " + point.value;
+}
+function preferredLanguage(patient) {
+  var entries = Array.isArray(patient.communication) ? patient.communication : [];
+  var preferred = entries.filter(function (item) { return item && item.preferred; })[0] || entries[0];
+  return preferred ? codeText(preferred.language) || "Not recorded" : "Not recorded";
+}
+function formatDate(value) {
+  if (!value) return "";
+  var date;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    var parts = value.split("-").map(Number);
+    date = new Date(parts[0], parts[1] - 1, parts[2]);
+  } else {
+    date = new Date(value);
+  }
+  if (isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" }).format(date);
+}
+function formatAge(birthDate) {
+  if (!birthDate) return "Not recorded";
+  var parts = birthDate.split("-").map(Number);
+  var year = parts[0];
+  var month = parts[1] || 1;
+  var day = parts[2] || 1;
+  var today = new Date();
+  var age = today.getFullYear() - year;
+  if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age -= 1;
+  return age >= 0 ? age + (age === 1 ? " year" : " years") : "Not recorded";
+}
+function codeText(codeable) {
+  if (!codeable) return "";
+  if (Array.isArray(codeable)) return codeable.map(codeText).filter(Boolean).join(", ");
+  if (codeable.text) return codeable.text;
+  var coding = (codeable.coding || []).filter(Boolean)[0];
+  return (coding && (coding.display || coding.code)) || "";
+}
+function quantityText(quantity, fallbackUnit) {
+  if (!quantity || quantity.value == null) return "Not recorded";
+  var unit = quantity.unit || quantity.code || fallbackUnit || "unit not recorded";
+  if (unit === "mm[Hg]") unit = "mmHg";
+  return String(quantity.value) + " " + unit;
+}
+// Device records.
+function renderDevices(useStatements, devices) {
+  var list = document.getElementById("devices");
+  var status = document.getElementById("devices-status");
+  var activeDevices = devices.items.filter(function (item) { return !item.status || item.status === "active"; });
+  var activeUses = useStatements.items.filter(function (item) { return item.status === "active"; });
+  var byId = {};
+  activeDevices.forEach(function (device) { if (device.id) byId[device.id] = device; });
+  var entries = [];
+  activeUses.forEach(function (use) {
+    var reference = use.device || use.deviceReference || {};
+    var referenceId = (reference.reference || "").split("/").pop();
+    var device = byId[referenceId];
+    var label = reference.display || deviceName(device) || codeText(device && device.type) || "Mobility aid or device";
+    var detail = codeText((use.reasonCode || [])[0]) || "In use";
+    entries.push({ name: label, detail: detail });
+  });
+  activeDevices.forEach(function (device) {
+    var name = deviceName(device) || codeText(device.type) || "Device";
+    if (!entries.some(function (entry) { return entry.name.toLowerCase() === name.toLowerCase(); })) {
+      entries.push({ name: name, detail: "Active device" });
+    }
+  });
+  if (entries.length && (useStatements.failed || devices.failed)) {
+    status.textContent = "Some device records could not be loaded. Other devices on record are shown below.";
+  } else if (entries.length) {
+    status.textContent = "Current devices on record";
+  } else if (useStatements.failed || devices.failed) {
+    status.textContent = "We couldn't load devices. Your patient details are still available.";
+  } else {
+    status.textContent = "No active mobility aids or devices are recorded.";
+  }
+  renderCards(list, entries);
+}
+function deviceName(device) {
+  if (!device) return "";
+  var names = Array.isArray(device.deviceName) ? device.deviceName : [];
+  var preferred = names.filter(function (item) { return item && (item.type === "user-friendly-name" || item.type === "manufacturer-name"); })[0] || names[0];
+  return (preferred && preferred.name) || "";
+}
+// Conditions and allergies.
+function renderPrecautions(conditions, allergies) {
+  var status = document.getElementById("precautions-status");
+  if (conditions.failed || allergies.failed) {
+    status.textContent = "We couldn't load all conditions and allergies. Your patient details are still available.";
+  } else {
+    status.textContent = "Conditions and allergies on record";
+  }
+  var conditionItems = conditions.items.map(function (item) {
+    var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
+    return { name: codeText(item.code) || "Condition", detail: detail };
+  });
+  var allergyItems = allergies.items.map(function (item) {
+    var reaction = (item.reaction || []).map(function (entry) { return codeText((entry.manifestation || [])[0]); }).filter(Boolean).join(", ");
+    var detail = [item.criticality ? "Criticality: " + item.criticality : "", codeText(item.clinicalStatus), reaction, noteText(item.note)].filter(Boolean).join(" · ");
+    return { name: codeText(item.code) || "Allergy or intolerance", detail: detail };
+  });
+  if (conditions.failed) conditionItems = [{ name: "Conditions could not be loaded", detail: "Please try again later." }];
+  if (allergies.failed) allergyItems = [{ name: "Allergies could not be loaded", detail: "Please try again later." }];
+  if (!conditions.failed && !conditionItems.length) conditionItems = [{ name: "No conditions recorded", detail: "" }];
+  if (!allergies.failed && !allergyItems.length) allergyItems = [{ name: "No allergies recorded", detail: "" }];
+  renderCards(document.getElementById("conditions"), conditionItems);
+  renderCards(document.getElementById("allergies"), allergyItems);
+}
+function noteText(notes) {
+  return (Array.isArray(notes) ? notes : []).map(function (note) { return note && note.text; }).filter(Boolean).join("; ");
+}
+// Active prescriptions.
+function renderMedications(search) {
+  var status = document.getElementById("medications-status");
+  if (search.failed) {
+    status.textContent = "We couldn't load prescriptions. Your patient details are still available.";
+    return;
+  }
+  var active = search.items.filter(function (item) { return item.status === "active"; });
+  var entries = active.map(function (item) {
+    var medication = codeText(item.medicationCodeableConcept) || (item.medicationReference && item.medicationReference.display) || "Medication";
+    var dosage = (item.dosageInstruction || []).map(function (instruction) {
+      if (instruction.text) return instruction.text;
+      var dose = instruction.doseAndRate && instruction.doseAndRate[0] && instruction.doseAndRate[0].doseQuantity;
+      var parts = [];
+      if (dose && dose.value != null) parts.push(quantityText(dose));
+      if (instruction.route) parts.push("Route: " + codeText(instruction.route));
+      if (instruction.timing && instruction.timing.code) parts.push(codeText(instruction.timing.code));
+      return parts.join(" · ");
+    }).filter(Boolean).join(" · ");
+    var date = formatDate(item.authoredOn);
+    return { name: medication, detail: [dosage, date ? "Prescribed " + date : ""].filter(Boolean).join(" · ") };
+  });
+  status.textContent = entries.length ? "Active prescriptions on record" : "No active prescriptions are recorded.";
+  renderCards(document.getElementById("medications"), entries);
+}
+// Shared display helpers.
+function renderCards(list, entries) {
+  list.textContent = "";
+  entries.forEach(function (entry) {
+    var item = document.createElement("li");
+    var title = document.createElement("span");
+    title.className = "item-title";
+    title.textContent = entry.name;
+    item.appendChild(title);
+    if (entry.detail) {
+      var detail = document.createElement("span");
+      detail.className = "item-detail";
+      detail.textContent = entry.detail;
+      item.appendChild(detail);
+    }
+    list.appendChild(item);
+  });
+}
+function showRecordError(message) {
+  var node = document.getElementById("record-error");
+  node.hidden = false;
+  node.textContent = message;
+}
