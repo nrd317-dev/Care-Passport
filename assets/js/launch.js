@@ -18,7 +18,7 @@ FHIR.oauth2.authorize({
   // Public client. The sandbox does not require a registered secret.
   clientId: "my_web_app",
   // launch/patient asks the sandbox to pick the patient during sign-in.
-  scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/DeviceUseStatement.read patient/Device.read",
+  scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/DeviceUseStatement.read patient/Device.read patient/Flag.read",
   // Must be this app's index.html. fhir-client turns the relative URL
   // into the full GitHub Pages URL before sending it.
   redirectUri: new URL("index.html", window.location.href).href,

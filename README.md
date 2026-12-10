@@ -1,6 +1,6 @@
 # WellPocket
 
-A static SMART on FHIR patient viewer hosted on GitHub Pages. It uses the SMART Health IT R4 sandbox for patient sign-in and displays patient details, devices, conditions, allergies, and active prescriptions.
+A static SMART on FHIR patient viewer hosted on GitHub Pages. It uses the SMART Health IT R4 sandbox for patient sign-in and displays patient details, active patient flags, devices, conditions, allergies, and active prescriptions.
 
 ## Project layout
 

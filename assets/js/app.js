@@ -27,6 +27,7 @@ function loadRecord(client) {
       return Promise.all([
         searchResources(client, "DeviceUseStatement", patientId),
         searchResources(client, "Device", patientId),
+        searchResources(client, "Flag", patientId),
         searchResources(client, "Condition", patientId),
         searchResources(client, "AllergyIntolerance", patientId),
         searchResources(client, "MedicationRequest", patientId)
@@ -34,8 +35,9 @@ function loadRecord(client) {
     })
     .then(function (groups) {
       renderDevices(groups[0], groups[1]);
-      renderPrecautions(groups[2], groups[3]);
-      renderMedications(groups[4]);
+      renderFlags(groups[2]);
+      renderPrecautions(groups[3], groups[4]);
+      renderMedications(groups[5]);
     })
     .catch(function () {
       ["patient-name", "patient-gender", "patient-birth-date", "patient-age", "emergency-contact", "preferred-contact", "preferred-language"].forEach(function (id) {
@@ -180,6 +182,38 @@ function deviceName(device) {
   return (preferred && preferred.name) || "";
 }
 // Conditions and allergies.
+// Show current patient flags, with their category and active period when available.
+function renderFlags(search) {
+  var status = document.getElementById("flags-status");
+  var activeFlags = search.items
+    .filter(function (flag) { return flag.status === "active"; })
+    .map(function (flag) {
+      var period = flag.period || {};
+      var start = formatDate(period.start);
+      var end = formatDate(period.end);
+      var periodText = start && end ? start + " – " + end
+        : start ? "Since " + start
+        : end ? "Until " + end
+        : "";
+      var detail = [codeText(flag.category), periodText].filter(Boolean).join(" · ");
+      return {
+        name: codeText(flag.code) || "Patient flag",
+        detail: detail
+      };
+    });
+
+  if (search.failed) {
+    status.textContent = "We couldn't load patient flags. Your other patient details are still available.";
+    renderCards(document.getElementById("flags"), []);
+    return;
+  }
+
+  status.textContent = activeFlags.length
+    ? "Active patient flags"
+    : "No active patient flags are recorded.";
+  renderCards(document.getElementById("flags"), activeFlags);
+}
+
 function renderPrecautions(conditions, allergies) {
   var status = document.getElementById("precautions-status");
   if (conditions.failed || allergies.failed) {
