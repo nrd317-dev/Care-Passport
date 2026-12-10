@@ -69,7 +69,7 @@ function choosePatient() {
     + "/fhir";
    FHIR.oauth2.authorize({
     clientId: "my_web_app",
-    scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/DeviceUseStatement.read patient/Device.read",
+    scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/DeviceUseStatement.read patient/Device.read patient/Flag.read",
     redirectUri: new URL("../index.html", window.location.href).href,
     iss: sandboxIss
   }).catch(function (error) {
