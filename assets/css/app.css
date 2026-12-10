@@ -333,3 +333,16 @@ dd {
 .panel[open] > summary {
   margin-bottom: 1rem;
 }
+
+
+/* Controls for expanding and collapsing patient sections */
+.record-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin: 1rem 0;
+}
+
+.record-controls .btn-health {
+  width: auto;
+  cursor: pointer;
+}
