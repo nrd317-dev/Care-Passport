@@ -16,6 +16,28 @@ var cameBackFromAuth = params.has("code") || params.has("error") || params.has("
   sessionStorage.clear();
   location.href = "./";
 });
+
+// Let patients collapse or reopen all record sections together.
+var sectionToggle = document.getElementById("toggle-record-sections");
+var recordSections = Array.prototype.slice.call(document.querySelectorAll("#record > details"));
+
+function updateSectionToggleLabel() {
+  var allOpen = recordSections.every(function (section) { return section.open; });
+  sectionToggle.textContent = allOpen ? "Collapse all" : "Expand all";
+}
+
+sectionToggle.addEventListener("click", function () {
+  var shouldExpand = sectionToggle.textContent === "Expand all";
+  recordSections.forEach(function (section) {
+    section.open = shouldExpand;
+  });
+  updateSectionToggleLabel();
+});
+
+recordSections.forEach(function (section) {
+  section.addEventListener("toggle", updateSectionToggleLabel);
+});
+
 // Patient and record loading.
 function loadRecord(client) {
   var patientId = client.patient.id;
