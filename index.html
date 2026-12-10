@@ -253,317 +253,199 @@
     </section>
   </main>
 
-  <script>
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+   <script>
+    var observationCodes = ["8302-2", "85354-9", "8480-6", "8462-4", "2085-9", "13457-7"];
 
+    // This starts the authorized SMART session, reads the signed-in Patient, then requests only that patient's matching Observations. The page should show identity first and the four result rows when the reads finish.
     FHIR.oauth2.ready()
       .then(function (client) {
-        document.getElementById("signed-out").hidden = true;
-        document.getElementById("record").hidden = false;
-        return loadRecord(client);
+        return client.patient.read().then(function (patient) {
+          showIdentity(patient);
+          showRecord();
+          return loadObservations(client, client.patient.id);
+        });
       })
-      .catch(function () {
-        if (cameBackFromAuth) {
-          showRecordError("Sign-in did not finish. Please return to the sign-in page and try again.");
-        }
+      .catch(function (error) {
+        var message = error && error.message ? error.message : String(error || "");
+        if (message) showGlobalError("We could not load your patient record. Please sign in again.");
       });
 
+    // This keeps sign-out working by clearing the SMART session and returning to the signed-out page.
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
       location.href = "./";
     });
 
-    // This requests the signed-in Patient, five patient-specific data buckets, and six LOINC observation searches; it reads each Bundle entry's resource and lets you see patient details even if another search fails.
-    function loadRecord(client) {
-      var patientId = client.patient.id;
-      return client.patient.read().then(function (patient) {
-        renderPatient(patient);
-        return Promise.all([
-          searchResources(client, "DeviceUseStatement", patientId),
-          searchResources(client, "Device", patientId),
-          searchResources(client, "Condition", patientId),
-          searchResources(client, "AllergyIntolerance", patientId),
-          searchResources(client, "MedicationRequest", patientId),
-        ]);
-      }).then(function (groups) {
-        renderDevices(groups[0], groups[1]);
-        renderPrecautions(groups[2], groups[3]);
-        renderMedications(groups[4]);
-      }).catch(function () {
-        ["patient-name", "patient-gender", "patient-birth-date", "patient-age", "emergency-contact", "preferred-contact", "preferred-language"].forEach(function (id) {
-          document.getElementById(id).textContent = "Not recorded";
-        });
-        showRecordError("We couldn't load your patient details. Please sign in again.");
-      });
-    }
-
-    // This requests one FHIR resource type for the authorized patient ID and reads Bundle.entry.resource; the section shows its records or a plain-language error.
-    function searchResources(client, type, patientId) {
-      var query = type + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
+    // This searches only Observation resources for the authorized patient id and requested LOINC codes. It reads matching entries from the FHIR Bundle; the student should see the latest matching height, blood pressure, HDL, and LDL.
+    function loadObservations(client, patientId) {
+      var codeSearch = observationCodes.map(function (code) { return "http://loinc.org|" + code; }).join(",");
+      var query = "Observation?patient=" + encodeURIComponent(patientId)
+        + "&code=" + encodeURIComponent(codeSearch) + "&_count=100";
       return client.request(query).then(function (bundle) {
-        var items = ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        return { items: items, failed: false };
+        var observations = ((bundle && bundle.entry) || [])
+          .map(function (entry) { return entry.resource; })
+          .filter(function (resource) { return resource && resource.resourceType === "Observation"; });
+        if (!observations.length) document.getElementById("empty-state").hidden = false;
+        else showResults(observations);
+        document.getElementById("results-loading").hidden = true;
+        document.getElementById("results-list").hidden = false;
+        document.getElementById("results-section").setAttribute("aria-busy", "false");
       }).catch(function () {
-        return { items: [], failed: true };
+        document.getElementById("results-loading").hidden = true;
+        document.getElementById("results-section").setAttribute("aria-busy", "false");
+        document.getElementById("observation-error").textContent = "We could not load your results. Your patient identity is still shown.";
+        document.getElementById("observation-error").hidden = false;
       });
     }
 
-    // This reads Patient.name, gender, birthDate, contact, telecom, and communication; it fills the first card so identity and contact details remain visible when later searches fail.
-    function renderPatient(patient) {
-      document.getElementById("patient-name").textContent = formatName(patient);
-      document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
-      document.getElementById("patient-birth-date").textContent = formatDate(patient.birthDate) || "Not recorded";
-      document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
-      document.getElementById("emergency-contact").textContent = emergencyContact(patient);
-      document.getElementById("preferred-contact").textContent = preferredContact(patient);
-      document.getElementById("preferred-language").textContent = preferredLanguage(patient);
+    // This reads the Patient name list, gender, and birthDate, then calculates age from birthDate. The student should see safe fallback text when a Patient field is missing.
+    function showIdentity(patient) {
+      document.getElementById("name").textContent = formatName(patient);
+      document.getElementById("gender").textContent = patient.gender || "Not recorded";
+      document.getElementById("birth-date").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("age").textContent = formatAge(patient.birthDate);
     }
 
-    // This reads all Patient.name entries and joins available text, given, and family fields; the card shows a safe name or “Name not recorded.”
+    // This chooses an available Patient name safely and reads text, given, and family fields. The student should see the best available name or “Not recorded.”
     function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names.filter(Boolean)[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.filter(Boolean).join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
+      var names = Array.isArray(patient && patient.name) ? patient.name : [];
+      var preferred = names.filter(function (name) { return name && name.use === "official"; })[0] || names[0];
+      if (!preferred) return "Not recorded";
+      if (preferred.text) return preferred.text;
+      var given = Array.isArray(preferred.given) ? preferred.given.filter(Boolean).join(" ") : "";
+      return (given + " " + (preferred.family || "")).trim() || "Not recorded";
     }
 
-    // This reads Patient.contact name, relationship, and telecom fields; the patient card shows the emergency contact and any listed phone or email.
-    function emergencyContact(patient) {
-      var contacts = Array.isArray(patient.contact) ? patient.contact : [];
-      var contact = contacts.filter(function (item) {
-        var relationship = codeText(item && item.relationship).toLowerCase();
-        return relationship.indexOf("emerg") !== -1 || relationship === "c" || relationship === "ec";
-      })[0];
-      if (!contact) return "Not recorded";
-      var parts = [];
-      var name = contact.name ? formatName({ name: [contact.name] }) : "";
-      if (name) parts.push(name);
-      var relationshipText = codeText(contact.relationship);
-      if (relationshipText) parts.push(relationshipText);
-      (contact.telecom || []).forEach(function (point) {
-        if (point && point.value) parts.push((point.system ? point.system + ": " : "") + point.value);
-      });
-      return parts.join(" · ") || "Not recorded";
-    }
-
-    // This reads Patient.telecom rank, system, use, and value; the card shows the preferred phone or email method when the patient record lists one.
-    function preferredContact(patient) {
-      var points = (Array.isArray(patient.telecom) ? patient.telecom : []).filter(function (point) { return point && point.value; });
-      points.sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
-      var point = points[0];
-      if (!point) return "Not recorded";
-      var method = point.system || "Contact";
-      if (point.use) method += " (" + point.use + ")";
-      return method + ": " + point.value;
-    }
-
-    // This reads Patient.communication entries, preferring the entry marked preferred and then its language.text or coding display; the card shows the preferred language when recorded.
-    function preferredLanguage(patient) {
-      var entries = Array.isArray(patient.communication) ? patient.communication : [];
-      var preferred = entries.filter(function (item) { return item && item.preferred; })[0] || entries[0];
-      return preferred ? codeText(preferred.language) || "Not recorded" : "Not recorded";
-    }
-
-    // This turns a FHIR date into a readable local date without shifting date-only values; the identity and result cards show “Not recorded” when no date exists.
-    function formatDate(value) {
-      if (!value) return "";
-      var date;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        var parts = value.split("-").map(Number);
-        date = new Date(parts[0], parts[1] - 1, parts[2]);
-      } else {
-        date = new Date(value);
-      }
-      if (isNaN(date.getTime())) return "";
-      return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" }).format(date);
-    }
-
-    // This reads the Patient.birthDate year, month, and day; the identity card shows the calculated age or “Not recorded.”
+    // This reads the Patient birthDate and compares it with today's date. The student should see age in years, or “Not recorded” for an absent or invalid birth date.
     function formatAge(birthDate) {
-      if (!birthDate) return "Not recorded";
+      if (!birthDate || !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(birthDate)) return "Not recorded";
       var parts = birthDate.split("-").map(Number);
-      var year = parts[0];
+      var today = new Date();
+      var age = today.getFullYear() - parts[0];
       var month = parts[1] || 1;
       var day = parts[2] || 1;
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age -= 1;
-      return age >= 0 ? age + (age === 1 ? " year" : " years") : "Not recorded";
+      if ((today.getMonth() + 1) < month || ((today.getMonth() + 1) === month && today.getDate() < day)) age -= 1;
+      return age + (age === 1 ? " year" : " years");
     }
 
-    // This reads CodeableConcept.text or the first coding display/code; the patient sees a readable clinical label instead of an opaque FHIR object.
-    function codeText(codeable) {
-      if (!codeable) return "";
-      if (Array.isArray(codeable)) return codeable.map(codeText).filter(Boolean).join(", ");
-      if (codeable.text) return codeable.text;
-      var coding = (codeable.coding || []).filter(Boolean)[0];
-      return (coding && (coding.display || coding.code)) || "";
+    // This shows the record after the patient read succeeds and hides the signed-out and loading views. The student should see the patient identity while results load or if their search fails.
+    function showRecord() {
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("loading").hidden = true;
+      document.getElementById("record").hidden = false;
+      document.getElementById("results-section").hidden = false;
+      document.getElementById("results-loading").hidden = false;
+      document.getElementById("results-list").hidden = true;
+      document.getElementById("sign-out-row").hidden = false;
     }
 
-    // This checks a CodeableConcept's coding array for the requested code; only the matching LOINC observation is used for each result row.
-    function hasCode(codeable, code) {
-      return !!(codeable && (codeable.coding || []).some(function (coding) {
-        return coding && coding.code === code && (!coding.system || coding.system === "http://loinc.org" || coding.system === "https://loinc.org");
-      }));
+    // This finds the newest Observation for each requested code, preferring an available blood pressure panel. The student should see one recent value in each row, or “Not recorded.”
+    function showResults(observations) {
+      var height = latestForCode(observations, "8302-2");
+      var panels = observations.filter(function (item) { return hasCode(item, "85354-9"); });
+      var systolic = latestComponent(observations, panels, "8480-6");
+      var diastolic = latestComponent(observations, panels, "8462-4");
+      if (!systolic) systolic = latestForCode(observations, "8480-6");
+      if (!diastolic) diastolic = latestForCode(observations, "8462-4");
+      var hdl = latestForCode(observations, "2085-9");
+      var ldl = latestForCode(observations, "13457-7");
+      setMeasurement("height", height);
+      setBloodPressure(systolic, diastolic);
+      setMeasurement("hdl", hdl);
+      setMeasurement("ldl", ldl);
     }
 
-    // This reads observation.code and effectiveDateTime, effectivePeriod.start, or issued; the row shows the most recent resource for its LOINC code.
-    function mostRecent(items) {
-      return items.slice().sort(function (a, b) { return observationTime(b) - observationTime(a); })[0] || null;
+    // This selects the newest Observation with the requested code using effectiveDateTime or issued. The student should see the most recent available measurement.
+    function latestForCode(observations, code) {
+      return observations.filter(function (item) { return hasCode(item, code); })
+        .sort(function (a, b) { return observationTime(b) - observationTime(a); })[0] || null;
     }
 
-    // This reads effectiveDateTime, effectivePeriod.start, or issued from an Observation; the newest result is selected when a code has several records.
-    function observationTime(resource) {
-      var value = resource.effectiveDateTime || (resource.effectivePeriod && resource.effectivePeriod.start) || resource.issued;
-      var time = value ? new Date(value).getTime() : NaN;
-      return isNaN(time) ? -Infinity : time;
+    // This checks an Observation code and its component codes, reading only the FHIR code fields. The student should see requested LOINC results matched even when the server returns a panel.
+    function hasCode(observation, code) {
+      var codings = observation && observation.code && observation.code.coding || [];
+      return codings.some(function (coding) { return coding.system === "http://loinc.org" && coding.code === code; });
     }
 
-    // This reads valueQuantity.value, unit, or code; a result row shows the number with its unit or “Not recorded.”
-    function quantityText(quantity, fallbackUnit) {
-      if (!quantity || quantity.value == null) return "Not recorded";
-      var unit = quantity.unit || quantity.code || fallbackUnit || "unit not recorded";
-      if (unit === "mm[Hg]") unit = "mmHg";
-      return String(quantity.value) + " " + unit;
+    // This finds the newest matching blood pressure component in panels, then falls back to a standalone result when needed. It reads component.valueQuantity and the panel effectiveDateTime or issued; the student should see systolic and diastolic from the preferred panel.
+    function latestComponent(observations, panels, code) {
+      var panelMatch = panels.map(function (panel) {
+        var component = (panel.component || []).filter(function (item) {
+          return (item.code && item.code.coding || []).some(function (coding) {
+            return coding.system === "http://loinc.org" && coding.code === code;
+          });
+        })[0];
+        return component ? { panel: panel, quantity: component.valueQuantity } : null;
+      }).filter(Boolean).sort(function (a, b) {
+        return observationTime(b.panel) - observationTime(a.panel);
+      })[0];
+      if (panelMatch) return { quantity: panelMatch.quantity, date: observationDate(panelMatch.panel) };
+      var standalone = latestForCode(observations, code);
+      return standalone ? { quantity: standalone.valueQuantity, date: observationDate(standalone) } : null;
     }
 
-    // This reads an Observation's effective date or issued date; each result row shows the date or “Result date not recorded.”
-    function setResultDate(id, resource) {
+    // This reads a result's valueQuantity, unit, and effectiveDateTime or issued date. The student should see the number and unit together with a date when one is present.
+    function setMeasurement(id, observation) {
+      var quantity = observation && observation.valueQuantity;
       var node = document.getElementById(id);
-      var rawDate = resource && (resource.effectiveDateTime || (resource.effectivePeriod && resource.effectivePeriod.start) || resource.issued);
-      node.textContent = formatDate(rawDate) || "Result date not recorded";
-      if (rawDate) node.setAttribute("datetime", rawDate);
-      else node.removeAttribute("datetime");
+      node.textContent = formatQuantity(quantity);
+      appendDate(node, observationDate(observation));
     }
 
-    // This reads DeviceUseStatement.device, status, reasonCode, and linked Device names plus active Device records; the section lists mobility aids and devices or an empty message.
-    function renderDevices(useStatements, devices) {
-      var list = document.getElementById("devices");
-      var status = document.getElementById("devices-status");
-      var activeDevices = devices.items.filter(function (item) { return !item.status || item.status === "active"; });
-      var activeUses = useStatements.items.filter(function (item) { return item.status === "active"; });
-      var byId = {};
-      activeDevices.forEach(function (device) { if (device.id) byId[device.id] = device; });
-      var entries = [];
-      activeUses.forEach(function (use) {
-        var reference = use.device || use.deviceReference || {};
-        var referenceId = (reference.reference || "").split("/").pop();
-        var device = byId[referenceId];
-        var label = reference.display || deviceName(device) || codeText(device && device.type) || "Mobility aid or device";
-        var detail = codeText((use.reasonCode || [])[0]) || "In use";
-        entries.push({ name: label, detail: detail });
-      });
-      activeDevices.forEach(function (device) {
-        var name = deviceName(device) || codeText(device.type) || "Device";
-        if (!entries.some(function (entry) { return entry.name.toLowerCase() === name.toLowerCase(); })) {
-          entries.push({ name: name, detail: "Active device" });
-        }
-      });
-      if (entries.length && (useStatements.failed || devices.failed)) {
-        status.textContent = "Some device records could not be loaded. Other devices on record are shown below.";
-      } else if (entries.length) {
-        status.textContent = "Current devices on record";
-      } else if (useStatements.failed || devices.failed) {
-        status.textContent = "We couldn't load devices. Your patient details are still available.";
+    // This combines the systolic and diastolic valueQuantity readings and their unit. The student should see blood pressure as systolic/diastolic with a shared unit and result date.
+    function setBloodPressure(systolic, diastolic) {
+      var node = document.getElementById("blood-pressure");
+      var top = systolic && systolic.quantity;
+      var bottom = diastolic && diastolic.quantity;
+      if (top && top.value != null && bottom && bottom.value != null) {
+        var unit = top.unit || bottom.unit || "";
+        node.textContent = String(top.value) + "/" + String(bottom.value) + (unit ? " " + unit : "");
       } else {
-        status.textContent = "No active mobility aids or devices are recorded.";
+        node.textContent = "Not recorded";
       }
-      renderCards(list, entries);
+      var date = systolic && systolic.date || diastolic && diastolic.date;
+      appendDate(node, date);
     }
 
-    // This reads Device.deviceName.name and Device.type; the device list shows the most descriptive available name.
-    function deviceName(device) {
-      if (!device) return "";
-      var names = Array.isArray(device.deviceName) ? device.deviceName : [];
-      var preferred = names.filter(function (item) { return item && (item.type === "user-friendly-name" || item.type === "manufacturer-name"); })[0] || names[0];
-      return (preferred && preferred.name) || "";
+    // This reads the numeric value and unit from valueQuantity. The student should see both together, or “Not recorded” if the value is absent.
+    function formatQuantity(quantity) {
+      if (!quantity || quantity.value == null) return "Not recorded";
+      return String(quantity.value) + (quantity.unit ? " " + quantity.unit : "");
     }
 
-    // This reads Condition.code, clinicalStatus, and note plus AllergyIntolerance.code, criticality, reaction, and note; the page presents the patient's conditions and safety precautions as text.
-    function renderPrecautions(conditions, allergies) {
-      var status = document.getElementById("precautions-status");
-      if (conditions.failed || allergies.failed) {
-        status.textContent = "We couldn't load all conditions and allergies. Your patient details are still available.";
-      } else {
-        status.textContent = "Conditions and allergies on record";
-      }
-      var conditionItems = conditions.items.map(function (item) {
-        var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
-        return { name: codeText(item.code) || "Condition", detail: detail };
-      });
-      var allergyItems = allergies.items.map(function (item) {
-        var reaction = (item.reaction || []).map(function (entry) { return codeText((entry.manifestation || [])[0]); }).filter(Boolean).join(", ");
-        var detail = [item.criticality ? "Criticality: " + item.criticality : "", codeText(item.clinicalStatus), reaction, noteText(item.note)].filter(Boolean).join(" · ");
-        return { name: codeText(item.code) || "Allergy or intolerance", detail: detail };
-      });
-      if (conditions.failed) conditionItems = [{ name: "Conditions could not be loaded", detail: "Please try again later." }];
-      if (allergies.failed) allergyItems = [{ name: "Allergies could not be loaded", detail: "Please try again later." }];
-      if (!conditions.failed && !conditionItems.length) conditionItems = [{ name: "No conditions recorded", detail: "" }];
-      if (!allergies.failed && !allergyItems.length) allergyItems = [{ name: "No allergies recorded", detail: "" }];
-      renderCards(document.getElementById("conditions"), conditionItems);
-      renderCards(document.getElementById("allergies"), allergyItems);
+    // This reads effectiveDateTime first and issued as a fallback. The student should see a date only when the Observation includes one.
+    function observationDate(observation) {
+      var value = observation && (observation.effectiveDateTime || observation.issued);
+      if (!value || isNaN(new Date(value).getTime())) return "";
+      return new Date(value).toLocaleDateString();
     }
 
-    // This reads Annotation.text values from a resource's note field; the condition or allergy card shows any free-text precautions.
-    function noteText(notes) {
-      return (Array.isArray(notes) ? notes : []).map(function (note) { return note && note.text; }).filter(Boolean).join("; ");
+    // This converts effectiveDateTime or issued to a sortable timestamp. The student should see the newest dated Observation selected first.
+    function observationTime(observation) {
+      var value = observation && (observation.effectiveDateTime || observation.issued);
+      var time = value ? new Date(value).getTime() : 0;
+      return isNaN(time) ? 0 : time;
     }
 
-    // This reads active MedicationRequest.status, medicationCodeableConcept or medicationReference, dosageInstruction, and authoredOn; each prescription card shows its name and directions when present.
-    function renderMedications(search) {
-      var status = document.getElementById("medications-status");
-      if (search.failed) {
-        status.textContent = "We couldn't load prescriptions. Your patient details are still available.";
-        return;
-      }
-      var active = search.items.filter(function (item) { return item.status === "active"; });
-      var entries = active.map(function (item) {
-        var medication = codeText(item.medicationCodeableConcept) || (item.medicationReference && item.medicationReference.display) || "Medication";
-        var dosage = (item.dosageInstruction || []).map(function (instruction) {
-          if (instruction.text) return instruction.text;
-          var dose = instruction.doseAndRate && instruction.doseAndRate[0] && instruction.doseAndRate[0].doseQuantity;
-          var parts = [];
-          if (dose && dose.value != null) parts.push(quantityText(dose));
-          if (instruction.route) parts.push("Route: " + codeText(instruction.route));
-          if (instruction.timing && instruction.timing.code) parts.push(codeText(instruction.timing.code));
-          return parts.join(" · ");
-        }).filter(Boolean).join(" · ");
-        var date = formatDate(item.authoredOn);
-        return { name: medication, detail: [dosage, date ? "Prescribed " + date : ""].filter(Boolean).join(" · ") };
-      });
-      status.textContent = entries.length ? "Active prescriptions on record" : "No active prescriptions are recorded.";
-      renderCards(document.getElementById("medications"), entries);
+    // This adds a visible date label to a measurement row when the Observation has a date. The student should see dates as text beneath the value.
+    function appendDate(node, date) {
+      if (!date) return;
+      var time = document.createElement("time");
+      time.textContent = "Date: " + date;
+      node.appendChild(time);
     }
 
-    // This creates text-only cards from a label and detail list; patients see readable records without clinical data being interpreted as HTML.
-    function renderCards(list, entries) {
-      list.textContent = "";
-      entries.forEach(function (entry) {
-        var item = document.createElement("li");
-        var title = document.createElement("span");
-        title.className = "item-title";
-        title.textContent = entry.name;
-        item.appendChild(title);
-        if (entry.detail) {
-          var detail = document.createElement("span");
-          detail.className = "item-detail";
-          detail.textContent = entry.detail;
-          item.appendChild(detail);
-        }
-        list.appendChild(item);
-      });
-    }
-
-    // This reads a SMART or FHIR error only to show a plain-language page message; patient details and their loading errors stay visible as text.
-    function showRecordError(message) {
-      var node = document.getElementById("record-error");
-      node.hidden = false;
+    // This reveals a plain-language error if sign-in or the Patient read fails. The student should see an explanation instead of a blank page.
+    function showGlobalError(message) {
+      var node = document.getElementById("global-error");
       node.textContent = message;
+      node.hidden = false;
+      document.getElementById("loading").hidden = true;
+      document.getElementById("signed-out").hidden = false;
     }
+
+    document.getElementById("loading").hidden = false;
   </script>
 </body>
 </html>
