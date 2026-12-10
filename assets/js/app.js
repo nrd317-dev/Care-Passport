@@ -236,17 +236,18 @@ function renderFlags(search) {
   renderCards(document.getElementById("flags"), activeFlags);
 }
 
-function isActiveClinicalStatus(status) {
-  if (typeof status === "string") return status.trim().toLowerCase() === "active";
+function isActiveClinicalStatus(status, activeCodes) {
+  activeCodes = activeCodes || ["active"];
+  if (typeof status === "string") return activeCodes.indexOf(status.trim().toLowerCase()) !== -1;
   if (!status) return false;
   var codings = Array.isArray(status.coding) ? status.coding : [];
   if (codings.length) {
     return codings.some(function (coding) {
       var value = coding && (coding.code || coding.display);
-      return typeof value === "string" && value.trim().toLowerCase() === "active";
+      return typeof value === "string" && activeCodes.indexOf(value.trim().toLowerCase()) !== -1;
     });
   }
-  return typeof status.text === "string" && status.text.trim().toLowerCase() === "active";
+  return typeof status.text === "string" && activeCodes.indexOf(status.text.trim().toLowerCase()) !== -1;
 }
 function renderPrecautions(conditions, allergies) {
   var status = document.getElementById("precautions-status");
@@ -256,7 +257,7 @@ function renderPrecautions(conditions, allergies) {
     status.textContent = "Active conditions and allergies on record";
   }
   var conditionItems = conditions.items
-    .filter(function (item) { return isActiveClinicalStatus(item.clinicalStatus); })
+    .filter(function (item) { return isActiveClinicalStatus(item.clinicalStatus, ["active", "recurrence", "relapse"]); })
     .map(function (item) {
       var detail = [codeText(item.clinicalStatus), noteText(item.note)].filter(Boolean).join(" · ");
       return { name: codeText(item.code) || "Condition", detail: detail };
