@@ -66,45 +66,47 @@
     <p id="record-error" class="error" role="alert" hidden></p>
 
     <section id="record" hidden aria-label="Patient record">
-     <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
-  <div class="record">
-    <h2 id="patient-heading">About Me</h2>
-    <p id="patient-name" class="patient-name">Loading patient…</p>
-    <dl class="detail-grid">
-      <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
-      <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
-      <div><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
-      <div><dt>Emergency contact</dt><dd id="emergency-contact">Loading…</dd></div>
-      <div><dt>Preferred contact method</dt><dd id="preferred-contact">Loading…</dd></div>
-      <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
-    </dl>
-  </div>
-<section class="panel" aria-labelledby="flags-heading">
-        <h2 id="flags-heading">Patient flags</h2>
+      <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
+
+      <details class="record" aria-labelledby="patient-heading" open>
+        <summary id="patient-heading">About Me</summary>
+        <p id="patient-name" class="patient-name">Loading patient…</p>
+        <dl class="detail-grid">
+          <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
+          <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
+          <div><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
+          <div><dt>Emergency contact</dt><dd id="emergency-contact">Loading…</dd></div>
+          <div><dt>Preferred contact method</dt><dd id="preferred-contact">Loading…</dd></div>
+          <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
+        </dl>
+      </details>
+
+      <details class="panel" aria-labelledby="flags-heading" open>
+        <summary id="flags-heading">Patient flags</summary>
         <p id="flags-status" class="status" role="status" aria-live="polite">Loading flags…</p>
         <ul id="flags" class="cards"></ul>
-      </section>
+      </details>
 
-      <section class="panel" aria-labelledby="devices-heading">
-        <h2 id="devices-heading">Mobility aids and devices</h2>
+      <details class="panel" aria-labelledby="devices-heading" open>
+        <summary id="devices-heading">Mobility aids and devices</summary>
         <p id="devices-status" class="status" role="status" aria-live="polite">Loading devices…</p>
         <ul id="devices" class="cards"></ul>
-      </section>
+      </details>
 
-      <section class="panel" aria-labelledby="precautions-heading">
-        <h2 id="precautions-heading">Conditions and allergies</h2>
+      <details class="panel" aria-labelledby="precautions-heading" open>
+        <summary id="precautions-heading">Conditions and allergies</summary>
         <p id="precautions-status" class="status" role="status" aria-live="polite">Loading conditions and allergies…</p>
         <h3>Conditions</h3>
         <ul id="conditions" class="cards"></ul>
         <h3>Allergies</h3>
         <ul id="allergies" class="cards"></ul>
-      </section>
+      </details>
 
-      <section class="panel" aria-labelledby="medications-heading">
-        <h2 id="medications-heading">Active prescriptions</h2>
+      <details class="panel" aria-labelledby="medications-heading" open>
+        <summary id="medications-heading">Active prescriptions</summary>
         <p id="medications-status" class="status" role="status" aria-live="polite">Loading active prescriptions…</p>
         <ul id="medications" class="cards"></ul>
-      </section>
+      </details>
 
       <p><a href="./" id="sign-out">Sign out</a></p>
     </section>
