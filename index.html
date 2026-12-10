@@ -213,18 +213,22 @@
         <span class="brand-well">Well</span><span class="brand-pocket">Pocket</span>
       </span>
     
-    <section id="record" class="record" hidden aria-label="Patient record">
-        <h2 id="patient-heading">About Me</h2>
-        <p id="patient-name" class="patient-name">Loading patient…</p>
-        <dl class="detail-grid">
-          <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
-          <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
-          <div><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
-          <div><dt>Emergency contact</dt><dd id="emergency-contact">Loading…</dd></div>
-          <div><dt>Preferred contact method</dt><dd id="preferred-contact">Loading…</dd></div>
-          <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
-        </dl>
-      </section>
+    <section id="record" hidden aria-label="Patient record">
+  <div class="record">
+    <h2 id="patient-heading">About Me</h2>
+    <p id="patient-name" class="patient-name">Loading patient…</p>
+    <dl class="detail-grid">
+      <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
+      <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
+      <div><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
+      <div><dt>Emergency contact</dt><dd id="emergency-contact">Loading…</dd></div>
+      <div><dt>Preferred contact method</dt><dd id="preferred-contact">Loading…</dd></div>
+      <div><dt>Preferred language</dt><dd id="preferred-language">Loading…</dd></div>
+    </dl>
+  </div>
+
+  <section class="panel" aria-labelledby="results-heading">
+    
       <section class="panel" aria-labelledby="results-heading">
         <h2 id="results-heading">Recent results</h2>
         <p id="observations-loading" class="status" role="status" aria-live="polite">Loading your recent results…</p>
@@ -236,6 +240,7 @@
           <div class="result-row"><dt>LDL</dt><dd><span class="result-value" id="ldl-value">Loading…</span><br><time class="result-date" id="ldl-date"></time></dd></div>
         </dl>
       </section>
+  </section>
 
       <section class="panel" aria-labelledby="devices-heading">
         <h2 id="devices-heading">Mobility aids and devices</h2>
