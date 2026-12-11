@@ -478,7 +478,7 @@ dd {
 }
 
 
-/* Keep accessibility options in a compact Settings menu */
+/* Align the Settings button and show its controls in a row below the toolbar */
 .record-controls {
   flex-wrap: wrap;
 }
@@ -493,83 +493,48 @@ dd {
   gap: 0.5rem;
 }
 
-.settings-menu {
-  position: relative;
+#settings-toggle {
+  border-color: #c6cde0;
+  background: #e8ebf5;
+  color: #36466e;
 }
 
-.settings-menu > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.1rem;
-  padding: 0.8rem 1.1rem;
-  border: 1px solid #b8dedb;
-  border-radius: 0.75rem;
-  background: #e8f6f5;
-  color: #15807d;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-  white-space: nowrap;
+#settings-toggle:hover {
+  border-color: #aeb8d5;
+  background: #dbe0ef;
 }
 
-.settings-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.settings-menu > summary::marker {
-  content: "";
-}
-
-.settings-menu > summary:hover {
-  background: #d7efed;
-}
-
-.settings-icon {
-  font-size: 1.2em;
-  line-height: 1;
+#settings-toggle .settings-icon {
+  font-size: 1.55rem;
+  line-height: 0.8;
 }
 
 .accessibility-controls {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  z-index: 10;
+  position: static;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
-  width: min(34rem, calc(100vw - 2rem));
-  margin: 0;
-  padding: 1rem;
+  width: auto;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
   border: 1px solid #bdcbd4;
   border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 0.5rem 1.5rem rgb(15 40 60 / 18%);
+  background: #f5f8fa;
+  box-shadow: none;
 }
 
-.settings-menu:not([open]) > .accessibility-controls {
+.accessibility-controls[hidden] {
   display: none;
 }
 
-.settings-menu[open] > .accessibility-controls {
-  display: flex;
-}
-
-#record.large-text .settings-menu > summary {
+#record.large-text #settings-toggle {
   font-size: 1.1rem;
 }
 
-#record.high-contrast .settings-menu > summary {
-  border: 2px solid #000;
-  background: #000;
-  color: #fff;
-}
-
-#record.high-contrast .settings-menu > summary:hover {
-  background: #222;
+#record.large-text #settings-toggle .settings-icon {
+  font-size: 1.55rem;
 }
 
 #record.high-contrast .accessibility-controls {
