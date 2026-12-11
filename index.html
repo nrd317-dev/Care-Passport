@@ -72,25 +72,24 @@
         <p id="patient-name" class="patient-name">Loading patient…</p>
         <div class="record-actions">
           <button id="toggle-record-sections" type="button" class="btn-health">Collapse all</button>
-          <details class="settings-menu">
-            <summary id="settings-toggle" aria-controls="accessibility-settings">
-              <span class="settings-icon" aria-hidden="true">⚙</span>
-              <span>Settings</span>
-            </summary>
-            <div class="accessibility-controls" id="accessibility-settings">
-              <div class="accessibility-toggles" role="group" aria-label="Accessibility display settings">
-                <button id="high-contrast-toggle" type="button" aria-pressed="false">High contrast: Off</button>
-                <button id="large-text-toggle" type="button" aria-pressed="false">Large text: Off</button>
-              </div>
-              <div class="zoom-controls" role="group" aria-label="Zoom controls">
-                <span class="zoom-label">Zoom</span>
-                <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-                <span id="zoom-level" aria-live="polite">100%</span>
-                <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-                <button id="zoom-reset" type="button">Reset zoom</button>
-              </div>
-            </div>
-          </details>
+          <button id="settings-toggle" type="button" class="btn-health settings-toggle" aria-expanded="false" aria-controls="accessibility-settings">
+            <span class="settings-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="accessibility-controls" id="accessibility-settings" hidden>
+        <div class="accessibility-toggles" role="group" aria-label="Accessibility display settings">
+          <button id="high-contrast-toggle" type="button" aria-pressed="false">High contrast: Off</button>
+          <button id="large-text-toggle" type="button" aria-pressed="false">Large text: Off</button>
+        </div>
+        <div class="zoom-controls" role="group" aria-label="Zoom controls">
+          <span class="zoom-label">Zoom</span>
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <span id="zoom-level" aria-live="polite">100%</span>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-reset" type="button">Reset zoom</button>
         </div>
       </div>
 
