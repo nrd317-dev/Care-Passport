@@ -420,6 +420,10 @@ dd {
   font-size: 1.8rem;
 }
 
+#record.large-text .item-title {
+  font-size: 1.35rem;
+}
+
 #record.large-text h3 {
   font-size: 1.5rem;
 }
