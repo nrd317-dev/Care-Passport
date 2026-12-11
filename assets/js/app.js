@@ -38,6 +38,76 @@ recordSections.forEach(function (section) {
   section.addEventListener("toggle", updateSectionToggleLabel);
 });
 
+// Post-login display preferences.
+var recordPanel = document.getElementById("record");
+var highContrastToggle = document.getElementById("high-contrast-toggle");
+var largeTextToggle = document.getElementById("large-text-toggle");
+var zoomOutButton = document.getElementById("zoom-out");
+var zoomInButton = document.getElementById("zoom-in");
+var zoomResetButton = document.getElementById("zoom-reset");
+var zoomValue = document.getElementById("zoom-level");
+
+function readDisplayPreference(key, fallback) {
+  try {
+    var value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function saveDisplayPreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    // Keep the controls working for this page load if storage is unavailable.
+  }
+}
+
+var highContrastEnabled = readDisplayPreference("wellpocket-high-contrast", "false") === "true";
+var largeTextEnabled = readDisplayPreference("wellpocket-large-text", "false") === "true";
+var zoomLevel = parseFloat(readDisplayPreference("wellpocket-zoom", "1"));
+if (!isFinite(zoomLevel)) zoomLevel = 1;
+zoomLevel = Math.max(0.8, Math.min(1.6, Math.round(zoomLevel * 10) / 10));
+
+function updateDisplayPreferences() {
+  recordPanel.classList.toggle("high-contrast", highContrastEnabled);
+  recordPanel.classList.toggle("large-text", largeTextEnabled);
+  highContrastToggle.setAttribute("aria-pressed", highContrastEnabled ? "true" : "false");
+  largeTextToggle.setAttribute("aria-pressed", largeTextEnabled ? "true" : "false");
+  highContrastToggle.textContent = highContrastEnabled ? "High contrast: On" : "High contrast: Off";
+  largeTextToggle.textContent = largeTextEnabled ? "Large text: On" : "Large text: Off";
+}
+
+function updateZoom(value) {
+  zoomLevel = Math.max(0.8, Math.min(1.6, Math.round(value * 10) / 10));
+  recordPanel.style.zoom = zoomLevel.toFixed(1);
+  zoomValue.textContent = Math.round(zoomLevel * 100) + "%";
+  zoomOutButton.disabled = zoomLevel <= 0.8;
+  zoomInButton.disabled = zoomLevel >= 1.6;
+  zoomResetButton.disabled = zoomLevel === 1;
+  saveDisplayPreference("wellpocket-zoom", String(zoomLevel));
+}
+
+highContrastToggle.addEventListener("click", function () {
+  highContrastEnabled = !highContrastEnabled;
+  updateDisplayPreferences();
+  saveDisplayPreference("wellpocket-high-contrast", String(highContrastEnabled));
+});
+
+largeTextToggle.addEventListener("click", function () {
+  largeTextEnabled = !largeTextEnabled;
+  updateDisplayPreferences();
+  saveDisplayPreference("wellpocket-large-text", String(largeTextEnabled));
+});
+
+zoomOutButton.addEventListener("click", function () { updateZoom(zoomLevel - 0.1); });
+zoomInButton.addEventListener("click", function () { updateZoom(zoomLevel + 0.1); });
+zoomResetButton.addEventListener("click", function () { updateZoom(1); });
+
+updateDisplayPreferences();
+updateZoom(zoomLevel);
+
 // Patient and record loading.
 function loadRecord(client) {
   var patientId = client.patient.id;

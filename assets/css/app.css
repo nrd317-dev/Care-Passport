@@ -356,3 +356,123 @@ dd {
   flex-shrink: 0;
   cursor: pointer;
 }
+
+
+/* Post-login accessibility and display controls */
+.accessibility-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.accessibility-toggles,
+.zoom-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accessibility-controls button {
+  min-height: 2.6rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #718096;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #16324f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.accessibility-controls button:hover:not(:disabled) {
+  background: #e8f6f5;
+}
+
+.accessibility-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.zoom-label {
+  font-weight: 700;
+}
+
+#zoom-level {
+  min-width: 3.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#record.large-text {
+  font-size: 1.25rem;
+}
+
+#record.large-text .record > summary,
+#record.large-text .panel > summary {
+  font-size: 1.65rem;
+}
+
+#record.large-text .patient-name {
+  font-size: 1.8rem;
+}
+
+#record.large-text .item-title {
+  font-size: 1.35rem;
+}
+
+#record.large-text h3 {
+  font-size: 1.5rem;
+}
+
+#record.large-text button {
+  font-size: 1.1rem;
+}
+
+#record.high-contrast {
+  color: #000;
+  background: #fff;
+}
+
+#record.high-contrast .record,
+#record.high-contrast .panel,
+#record.high-contrast .cards li {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+#record.high-contrast .brand-well,
+#record.high-contrast .brand-pocket,
+#record.high-contrast a,
+#record.high-contrast a:visited {
+  color: #000;
+}
+
+#record.high-contrast a {
+  text-decoration: underline;
+}
+
+#record.high-contrast button {
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+}
+
+#record.high-contrast button:hover:not(:disabled) {
+  background: #222;
+}
+
+#record.high-contrast button:disabled {
+  background: #444;
+  color: #fff;
+  opacity: 1;
+}
+
+#record.high-contrast :focus-visible {
+  outline: 4px solid #005fcc;
+  outline-offset: 3px;
+}
