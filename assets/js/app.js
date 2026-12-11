@@ -39,6 +39,7 @@ recordSections.forEach(function (section) {
 });
 
 // Post-login display preferences.
+var recordPanel = document.getElementById("record");
 var highContrastToggle = document.getElementById("high-contrast-toggle");
 var largeTextToggle = document.getElementById("large-text-toggle");
 var zoomOutButton = document.getElementById("zoom-out");
@@ -70,8 +71,8 @@ if (!isFinite(zoomLevel)) zoomLevel = 1;
 zoomLevel = Math.max(0.8, Math.min(1.6, Math.round(zoomLevel * 10) / 10));
 
 function updateDisplayPreferences() {
-  record.classList.toggle("high-contrast", highContrastEnabled);
-  record.classList.toggle("large-text", largeTextEnabled);
+  recordPanel.classList.toggle("high-contrast", highContrastEnabled);
+  recordPanel.classList.toggle("large-text", largeTextEnabled);
   highContrastToggle.setAttribute("aria-pressed", highContrastEnabled ? "true" : "false");
   largeTextToggle.setAttribute("aria-pressed", largeTextEnabled ? "true" : "false");
   highContrastToggle.textContent = highContrastEnabled ? "High contrast: On" : "High contrast: Off";
@@ -80,7 +81,7 @@ function updateDisplayPreferences() {
 
 function updateZoom(value) {
   zoomLevel = Math.max(0.8, Math.min(1.6, Math.round(value * 10) / 10));
-  record.style.zoom = zoomLevel.toFixed(1);
+  recordPanel.style.zoom = zoomLevel.toFixed(1);
   zoomValue.textContent = Math.round(zoomLevel * 100) + "%";
   zoomOutButton.disabled = zoomLevel <= 0.8;
   zoomInButton.disabled = zoomLevel >= 1.6;
