@@ -46,6 +46,14 @@ var zoomOutButton = document.getElementById("zoom-out");
 var zoomInButton = document.getElementById("zoom-in");
 var zoomResetButton = document.getElementById("zoom-reset");
 var zoomValue = document.getElementById("zoom-level");
+var settingsToggle = document.getElementById("settings-toggle");
+var accessibilitySettings = document.getElementById("accessibility-settings");
+
+settingsToggle.addEventListener("click", function () {
+  var expanded = settingsToggle.getAttribute("aria-expanded") === "true";
+  settingsToggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+  accessibilitySettings.hidden = expanded;
+});
 
 function readDisplayPreference(key, fallback) {
   try {
