@@ -671,9 +671,9 @@ dd {
 
 .section-icon {
   display: block;
-  flex: 0 0 1.5rem;
-  width: 1.5rem;
-  height: 1.5rem;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
   color: #187a77;
 }
 
@@ -691,12 +691,6 @@ dd {
 
 .section-icon-flag {
   color: #b01e24;
-}
-
-#record.large-text .section-icon {
-  flex-basis: 1.75rem;
-  width: 1.75rem;
-  height: 1.75rem;
 }
 
 #record.high-contrast .section-icon:not(.section-icon-flag) {
