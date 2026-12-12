@@ -73,7 +73,13 @@
       <div class="record-controls">
         <p id="patient-name" class="patient-name">Loading patient…</p>
         <div class="record-actions">
-          <button id="toggle-record-sections" type="button" class="btn-health">Collapse all</button>
+          <button id="toggle-record-sections" type="button" class="btn-health">
+            <svg class="section-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+              <path id="section-toggle-icon-path" d="M7 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="section-toggle-label">Collapse all</span>
+          </button>
           <button id="settings-toggle" type="button" class="btn-health settings-toggle" aria-expanded="false" aria-controls="accessibility-settings">
             <span class="settings-icon" aria-hidden="true">⚙</span>
             <span>&nbsp;Settings</span>
