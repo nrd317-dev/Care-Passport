@@ -162,6 +162,7 @@ function searchResources(client, type, patientId) {
 }
 // Patient identity and contact details.
 function renderPatient(patient) {
+  document.getElementById("patient-avatar").textContent = patientInitials(patient);
   document.getElementById("patient-name").textContent = formatName(patient);
   document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
   document.getElementById("patient-birth-date").textContent = formatDate(patient.birthDate) || "Not recorded";
@@ -170,13 +171,34 @@ function renderPatient(patient) {
   document.getElementById("preferred-contact").textContent = preferredContact(patient);
   document.getElementById("preferred-language").textContent = preferredLanguage(patient);
 }
+function preferredName(patient) {
+  var names = patient && Array.isArray(patient.name) ? patient.name : [];
+  return names.filter(function (item) { return item && item.use === "official"; })[0] || names.filter(Boolean)[0];
+}
 function formatName(patient) {
-  var names = Array.isArray(patient.name) ? patient.name : [];
-  var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names.filter(Boolean)[0];
+  var name = preferredName(patient);
   if (!name) return "Name not recorded";
   if (name.text) return name.text;
   var given = Array.isArray(name.given) ? name.given.filter(Boolean).join(" ") : "";
   return (given + " " + (name.family || "")).trim() || "Name not recorded";
+}
+function patientInitials(patient) {
+  var name = preferredName(patient);
+  if (!name) return "";
+  var parts;
+  if (name.text) {
+    parts = name.text.trim().split(/\s+/).filter(Boolean);
+  } else {
+    var given = Array.isArray(name.given) ? name.given.filter(Boolean) : [];
+    var family = typeof name.family === "string" ? name.family.trim() : "";
+    parts = given.length ? [given[0]] : [];
+    if (family) parts.push(family);
+    else if (given.length > 1) parts.push(given[given.length - 1]);
+  }
+  if (!parts.length) return "";
+  var initials = parts[0].charAt(0);
+  if (parts.length > 1) initials += parts[parts.length - 1].charAt(0);
+  return initials.toUpperCase();
 }
 function emergencyContact(patient) {
   var contacts = Array.isArray(patient.contact) ? patient.contact : [];
