@@ -105,7 +105,10 @@
       </div>
 
       <details class="record" aria-labelledby="patient-heading" open>
-        <summary id="patient-heading">About Me</summary>
+        <summary id="patient-heading"><span class="summary-content"><span>About Me</span><svg class="section-icon section-icon-person" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M5 20c.7-3.5 3.1-5.4 7-5.4s6.3 1.9 7 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg></span></summary>
         <dl class="detail-grid">
           <div><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
           <div><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
@@ -117,19 +120,30 @@
       </details>
 
       <details class="panel" aria-labelledby="flags-heading" open>
-        <summary id="flags-heading">Patient flags</summary>
+        <summary id="flags-heading"><span class="summary-content"><span>Patient flags</span><svg class="section-icon section-icon-flag" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 21V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M6 5c4-2.5 7 2.5 12 0v8c-5 2.5-8-2.5-12 0z" fill="#d9343a" stroke="#9e2028" stroke-width="1.5" stroke-linejoin="round" />
+            </svg></span></summary>
         <p id="flags-status" class="status" role="status" aria-live="polite">Loading flags…</p>
         <ul id="flags" class="cards"></ul>
       </details>
 
       <details class="panel" aria-labelledby="devices-heading" open>
-        <summary id="devices-heading">Mobility aids and devices</summary>
+        <summary id="devices-heading"><span class="summary-content"><span>Mobility aids and devices</span><svg class="section-icon section-icon-mobility" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="9" cy="4.5" r="2" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M9 7v4.5h5l2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M9 11.5 6.5 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="12" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg></span></summary>
         <p id="devices-status" class="status" role="status" aria-live="polite">Loading devices…</p>
         <ul id="devices" class="cards"></ul>
       </details>
 
       <details class="panel" aria-labelledby="precautions-heading" open>
-        <summary id="precautions-heading">Conditions and allergies</summary>
+        <summary id="precautions-heading"><span class="summary-content"><span>Conditions and allergies</span><svg class="section-icon section-icon-health" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 7v10M7 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg></span></summary>
         <p id="precautions-status" class="status" role="status" aria-live="polite">Loading conditions and allergies…</p>
         <h3>Conditions</h3>
         <ul id="conditions" class="cards"></ul>
@@ -138,7 +152,12 @@
       </details>
 
       <details class="panel" aria-labelledby="medications-heading" open>
-        <summary id="medications-heading">Active prescriptions</summary>
+        <summary id="medications-heading"><span class="summary-content"><span>Active prescriptions</span><svg class="section-icon section-icon-medication" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <g transform="rotate(-35 12 12)">
+                <rect x="4.5" y="7.5" width="15" height="9" rx="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M12 7.5v9" fill="none" stroke="currentColor" stroke-width="2" />
+              </g>
+            </svg></span></summary>
         <p id="medications-status" class="status" role="status" aria-live="polite">Loading active prescriptions…</p>
         <ul id="medications" class="cards"></ul>
       </details>
