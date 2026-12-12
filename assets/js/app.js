@@ -19,15 +19,18 @@ var cameBackFromAuth = params.has("code") || params.has("error") || params.has("
 
 // Let patients collapse or reopen all record sections together.
 var sectionToggle = document.getElementById("toggle-record-sections");
+var sectionToggleLabel = document.getElementById("section-toggle-label");
+var sectionToggleIconPath = document.getElementById("section-toggle-icon-path");
 var recordSections = Array.prototype.slice.call(document.querySelectorAll("#record > details"));
 
 function updateSectionToggleLabel() {
   var allOpen = recordSections.every(function (section) { return section.open; });
-  sectionToggle.textContent = allOpen ? "Collapse all" : "Expand all";
+  sectionToggleLabel.textContent = allOpen ? "Collapse all" : "Expand all";
+  sectionToggleIconPath.setAttribute("d", allOpen ? "M7 12h10" : "M7 12h10M12 7v10");
 }
 
 sectionToggle.addEventListener("click", function () {
-  var shouldExpand = sectionToggle.textContent === "Expand all";
+  var shouldExpand = recordSections.some(function (section) { return !section.open; });
   recordSections.forEach(function (section) {
     section.open = shouldExpand;
   });
@@ -37,6 +40,7 @@ sectionToggle.addEventListener("click", function () {
 recordSections.forEach(function (section) {
   section.addEventListener("toggle", updateSectionToggleLabel);
 });
+updateSectionToggleLabel();
 
 // Post-login display preferences.
 var recordPanel = document.getElementById("record");
