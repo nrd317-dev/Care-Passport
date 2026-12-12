@@ -24,14 +24,72 @@ main {
 }
 
 /* Brand */
+.brand-header,
+.record-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #cce7e7;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(37 180 176 / 18%), transparent 38%),
+    radial-gradient(ellipse at 92% 100%, rgb(27 120 184 / 14%), transparent 42%),
+    linear-gradient(135deg, #f3fbfa 0%, #f3f8fc 100%);
+}
+
 .brand-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   margin-bottom: 1.5rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid #d8e1e6;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.record-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.brand-header::before,
+.record-header::before,
+.brand-header::after,
+.record-header::after {
+  position: absolute;
+  z-index: 0;
+  border: 1px solid rgb(21 128 125 / 12%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.brand-header::before,
+.record-header::before {
+  top: -8rem;
+  right: -3rem;
+  width: 14rem;
+  height: 14rem;
+  box-shadow:
+    0 0 0 1rem rgb(21 128 125 / 4%),
+    0 0 0 2rem rgb(21 128 125 / 3%);
+}
+
+.brand-header::after,
+.record-header::after {
+  bottom: -5rem;
+  left: -2rem;
+  width: 8rem;
+  height: 8rem;
+  border-color: rgb(27 120 184 / 12%);
+  box-shadow: 0 0 0 1rem rgb(27 120 184 / 4%);
+}
+
+.brand-header > *,
+.record-header > * {
+  position: relative;
+  z-index: 1;
 }
 
 .brand-lockup {
@@ -541,4 +599,10 @@ dd {
   border: 2px solid #000;
   background: #fff;
   color: #000;
+}
+
+
+#record.high-contrast .record-header {
+  border: 2px solid #000;
+  background: #fff;
 }
