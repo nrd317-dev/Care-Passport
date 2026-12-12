@@ -679,34 +679,38 @@ dd {
 
 .section-icon-mobility {
   color: #2879aa;
+  flex: 0 0 0.8em;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.4rem;
   display: block;
-  flex: 0 0 1em;
-  width: 1em;
-  height: 1em;
 }
 
 .section-icon-health {
   color: #8b5b9e;
+  flex: 0 0 0.8em;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.4rem;
   display: block;
-  flex: 0 0 1em;
-  width: 1em;
-  height: 1em;
 }
 
 .section-icon-medication {
   color: #46846e;
+ flex: 0 0 0.8em;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.4rem;
   display: block;
-  flex: 0 0 1em;
-  width: 1em;
-  height: 1em;
 }
 
 .section-icon-flag {
   color: #b01e24;
   display: block;
-  flex: 0 0 1em;
-  width: 1em;
-  height: 1em;
+  flex: 0 0 0.8em;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.4rem;
 }
 
 #record.high-contrast .section-icon:not(.section-icon-flag) {
