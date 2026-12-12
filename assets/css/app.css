@@ -658,3 +658,51 @@ dd {
   background: #fff;
   color: #000;
 }
+
+
+/* Language-neutral section icons */
+.summary-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.section-icon {
+  display: block;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #187a77;
+}
+
+.section-icon-mobility {
+  color: #2879aa;
+}
+
+.section-icon-health {
+  color: #8b5b9e;
+}
+
+.section-icon-medication {
+  color: #46846e;
+}
+
+.section-icon-flag {
+  color: #b01e24;
+}
+
+#record.large-text .section-icon {
+  flex-basis: 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+#record.high-contrast .section-icon:not(.section-icon-flag) {
+  color: #000;
+}
+
+#record.high-contrast .section-icon-flag {
+  color: #b00020;
+}
