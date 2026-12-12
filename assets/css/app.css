@@ -679,18 +679,34 @@ dd {
 
 .section-icon-mobility {
   color: #2879aa;
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
 }
 
 .section-icon-health {
   color: #8b5b9e;
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
 }
 
 .section-icon-medication {
   color: #46846e;
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
 }
 
 .section-icon-flag {
   color: #b01e24;
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
 }
 
 #record.high-contrast .section-icon:not(.section-icon-flag) {
