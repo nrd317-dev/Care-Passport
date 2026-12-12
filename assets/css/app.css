@@ -662,55 +662,34 @@ dd {
 
 /* Language-neutral section icons */
 .summary-content {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
+  gap: 0.35em;
+  vertical-align: middle;
 }
 
 .section-icon {
   display: block;
-  flex: 0 0 1em;
-  width: 1em;
-  height: 1em;
+  flex: 0 0 0.8em;
+  width: 0.8em;
+  height: 0.8em;
   color: #187a77;
 }
 
 .section-icon-mobility {
   color: #2879aa;
-  flex: 0 0 0.8em;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.4rem;
-  display: block;
 }
 
 .section-icon-health {
   color: #8b5b9e;
-  flex: 0 0 0.8em;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.4rem;
-  display: block;
 }
 
 .section-icon-medication {
   color: #46846e;
- flex: 0 0 0.8em;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.4rem;
-  display: block;
 }
 
 .section-icon-flag {
   color: #b01e24;
-  display: block;
-  flex: 0 0 0.8em;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.4rem;
 }
 
 #record.high-contrast .section-icon:not(.section-icon-flag) {
