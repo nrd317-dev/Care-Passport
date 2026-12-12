@@ -606,3 +606,15 @@ dd {
   border: 2px solid #000;
   background: #fff;
 }
+
+
+/* Expand/collapse action icon */
+#toggle-record-sections {
+  gap: 0.55rem;
+}
+
+.section-toggle-icon {
+  flex: 0 0 1.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+}
